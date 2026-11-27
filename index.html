@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5B46C8">
+<!-- Icono para dispositivos Apple (iOS) -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de salario</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF1EF;--ink:#13201B;--mut:#5C6B64;--line:#D3DBD7;--acc:#0E6B4E;--accbg:#E1F0E9;--neg:#A23B2A;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:32px;align-items:start}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--mut);font-size:.9rem}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;color:var(--mut)}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+section{padding:18px 0;border-bottom:1px solid var(--line)}
+h2{margin:0 0 12px;font-size:1rem}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inl{display:flex;gap:8px;align-items:flex-end}
+.inl>div{flex:1}
+.btn{border:1px solid var(--acc);background:none;color:var(--acc);padding:9px 12px;border-radius:8px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--accbg)}
+.btn.solid{background:var(--acc);color:#fff}
+.btn.solid:hover{background:#0A5640}
+.row{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-bottom:8px}
+.row[data-k=b]{grid-template-columns:1fr 110px 105px auto}
+.x{border:0;background:none;font-size:1.3rem;color:var(--mut);cursor:pointer;padding:0 6px}
+.hint{font-size:.8rem;color:var(--mut);margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600}
+details .g2{margin-top:12px}
+.stub{position:sticky;top:16px;background:var(--paper);padding:22px;border-radius:4px;box-shadow:0 1px 0 var(--line),0 12px 28px -14px rgba(19,32,27,.35)}
+.stub h2{font-size:1.05rem}
+.meta{display:grid;gap:6px;margin-bottom:12px}
+.meta input{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--mut);text-align:right;padding:4px 0;font-size:.78rem}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 0;text-align:right;border-bottom:1px solid #EEF1EF}
+td.d{color:var(--neg)}
+tr.t td{font-weight:700;border-bottom:0;padding-top:10px}
+.cut{border-top:2px dashed var(--line);margin:14px -22px 0;padding:16px 22px 0}
+.net{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.net span{font-weight:600}
+.net b{font-size:1.9rem;letter-spacing:-.02em;color:var(--acc);font-variant-numeric:tabular-nums}
+.net.bad b{color:var(--neg)}
+.prov{font-size:.8rem;color:var(--mut);margin-top:12px}
+.prov div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;margin-top:16px}
+.acts .btn{flex:1}
+footer{grid-column:1/-1;font-size:.78rem;color:var(--mut);padding-bottom:20px}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0}
+.chk input{width:auto}
+.brush{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+.brush button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:.8rem;cursor:pointer}
+.brush button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal b{font-size:.75rem;color:var(--mut)}
+.c{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer;background:#fff}
+.c.W{background:var(--accbg);border-color:var(--acc)}
+.c.D,.c.H{background:#EEF1EF;color:var(--mut)}
+.c.P{background:#F7E8C4}
+.c.I{background:#F3D8D2}
+.c.hl::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--neg)}
+.c.pre{opacity:.3;text-decoration:line-through;background:#fff;color:var(--mut)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;flex-wrap:wrap}
+#mt{text-transform:capitalize}
+.c{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:0}
+.c small{font-size:.62rem;color:var(--mut)}
+.c.out{opacity:.45}
+.c.sel{outline:2px solid var(--ink);outline-offset:1px}
+.ded{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px}
+.ded[hidden]{display:none}
+.hll{margin-top:12px}
+.hll div{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;padding:4px 0;border-bottom:1px solid #E6ECE9}
+.hrs h3{margin:16px 0 6px;font-size:.9rem}
+.net b small{font-size:.8rem;font-weight:600;margin-left:6px;color:var(--mut)}
+@media(max-width:820px){.wrap{grid-template-columns:1fr;gap:12px}.stub{position:static}.row[data-k=b]{grid-template-columns:1fr 100px auto}.row[data-k=b] .s{grid-column:1/3}}
+@media print{body{background:#fff}.no-print{display:none!important}.wrap{display:block;padding:0}.stub{box-shadow:none;padding:0;position:static}.cut{margin:14px 0 0;padding:16px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="no-print">
+  <div><h1 data-i="title"></h1><p data-i="sub"></p></div>
+  <div style="display:flex;gap:8px"><select id="country" aria-label="País" style="width:auto"></select>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button>
+  </div></div>
+</header>
+
+<main class="no-print">
+  <section>
+    <h2 data-i="s_sal"></h2>
+    <div class="inl">
+      <div><label for="base" data-i="base"></label><input id="base" type="number" inputmode="numeric" min="0" step="1000"></div>
+      <button type="button" class="btn" id="min" data-i="min"></button>
+    </div>
+    <div class="g2" style="margin-top:12px">
+      <div><label for="dias" data-i="days"></label><input id="dias" type="number" inputmode="numeric" min="1" max="30" value="30"></div>
+    </div>
+  </section>
+
+  <section>
+    <details open>
+      <summary data-i="s_cal"></summary>
+      <label class="chk"><input type="checkbox" id="useCal"><span data-i="use_cal"></span></label>
+      <div style="margin:12px 0"><label for="startDate" data-i="start_date"></label><input id="startDate" type="date"><p class="hint" data-i="start_date_hint"></p></div>
+      <div class="g2">
+        <div><label for="t1" data-i="t1"></label><input id="t1" type="time" value="08:00"></div>
+        <div><label for="t2" data-i="t2"></label><input id="t2" type="time" value="17:00"></div>
+        <div><label for="brk" data-i="brk"></label><input id="brk" type="number" min="0" value="60"></div>
+        <div><label for="wkh" data-i="wkh"></label><input id="wkh" type="number" min="1" step="0.5"></div>
+        <div><label for="incp" data-i="incp"></label><input id="incp" type="number" min="0" max="100" step="0.01"></div>
+      </div>
+      <div class="nav">
+        <button type="button" class="btn" id="pw">‹ Sem</button>
+        <button type="button" class="btn" id="pm">‹ Mes</button>
+        <input type="date" id="jump" style="width:auto">
+        <button type="button" class="btn" id="nm">Mes ›</button>
+        <button type="button" class="btn" id="nw">Sem ›</button>
+        <button type="button" class="btn" id="today" data-i="today"></button>
+      </div>
+      <div id="mt" style="text-align:center;font-weight:600;margin:8px 0"></div>
+      <div class="cal" id="cal"></div>
+      <div class="ded" id="dayEd" hidden>
+        <strong id="dt"></strong>
+        <div class="brush" id="brush" role="group">
+          <button type="button" data-b="W" aria-pressed="false" data-i="b_w"></button><button type="button" data-b="D" aria-pressed="false" data-i="b_d"></button><button type="button" data-b="P" aria-pressed="false" data-i="b_p"></button><button type="button" data-b="I" aria-pressed="false" data-i="b_i"></button><button type="button" data-b="" aria-pressed="false" data-i="b_a"></button>
+        </div>
+        <div class="g2" style="grid-template-columns:repeat(3,1fr)">
+          <div><label for="da" data-i="e_in"></label><input id="da" type="time"></div>
+          <div><label for="db" data-i="e_out"></label><input id="db" type="time"></div>
+          <div><label for="dk" data-i="brk"></label><input id="dk" type="number" min="0"></div>
+        </div>
+        <div class="acts" style="margin-top:12px"><button type="button" class="btn" id="cpW" data-i="cp_w"></button><button type="button" class="btn" id="cpM" data-i="cp_m"></button></div>
+      </div>
+      <div class="hll" id="hl"></div>
+      <p class="hint" data-i="cal_h"></p><p class="hint" id="calS"></p>
+    </details>
+  </section>
+
+  <section>
+    <h2 data-i="s_bon"></h2>
+    <div id="bonL"></div>
+    <button type="button" class="btn" id="addB" data-i="add_b"></button>
+    <p class="hint" data-i="bon_hint"></p>
+  </section>
+
+  <section>
+    <h2 data-i="s_des"></h2>
+    <div id="desL"></div>
+    <button type="button" class="btn" id="addD" data-i="add_d"></button>
+    <datalist id="dl-b"></datalist><datalist id="dl-d"></datalist>
+  </section>
+
+  <section>
+    <details>
+      <summary data-i="s_hrs"></summary>
+      <div class="g2">
+        <div><label for="hED" data-i="hED"></label><input id="hED" type="number" min="0" step="0.5" value="0"></div>
+        <div><label for="hEN" data-i="hEN"></label><input id="hEN" type="number" min="0" step="0.5" value="0"></div>
+        <div><label for="hEDF" data-i="hEDF"></label><input id="hEDF" type="number" min="0" step="0.5" value="0"></div>
+        <div><label for="hENF" data-i="hENF"></label><input id="hENF" type="number" min="0" step="0.5" value="0"></div>
+        <div><label for="hRN" data-i="hRN"></label><input id="hRN" type="number" min="0" step="0.5" value="0"></div>
+        <div><label for="hRDF" data-i="hRDF"></label><input id="hRDF" type="number" min="0" step="0.5" value="0"></div>
+      </div>
+      <p class="hint" data-i="hrs_note"></p>
+    </details>
+  </section>
+</main>
+
+<aside>
+  <div class="stub" id="stub">
+    <h2 data-i="stub"></h2>
+    <div class="meta">
+      <input id="company" data-ph="company" aria-label="Empresa">
+      <input id="employee" data-ph="employee" aria-label="Trabajador">
+      <input id="period" type="month" aria-label="Periodo">
+    </div>
+    <table>
+      <thead><tr><th data-i="concept"></th><th data-i="earned"></th><th data-i="deduct"></th></tr></thead>
+      <tbody id="lines"></tbody>
+    </table>
+    <div id="hrs" class="hrs"></div>
+    <div class="cut">
+      <div class="net" id="netBox"><span data-i="net"></span><b id="net"></b></div>
+      <div class="prov" id="prov"></div>
+    </div>
+    <div class="acts no-print">
+      <button type="button" class="btn solid" id="print" data-i="print"></button>
+      <button type="button" class="btn" id="copy" data-i="copy"></button>
+    </div>
+  </div>
+</aside>
+
+<footer class="no-print" data-i="foot"></footer>
+</div>
+
+<script>
+const T={
+es:{title:'Calculadora de salario',sub:'Colombia 2026. Gratis, sin registro; tus datos no salen de este dispositivo.',
+s_sal:'Salario',base:'Salario básico mensual ({c})',min:'Usar salario mínimo',days:'Días trabajados en el mes',
+s_bon:'Bonificaciones',add_b:'Agregar bonificación',bon_hint:'Salarial: suma a la base de salud y pensión. No salarial: se paga completa.',
+s_des:'Descuentos',add_d:'Agregar descuento',name:'Concepto',amount:'Valor',sal:'Salarial',nosal:'No salarial',del:'Quitar',
+bonus:'Bonificación',disc:'Descuento',
+s_hrs:'Horas extra y recargos',hED:'Extra diurnas',hEN:'Extra nocturnas',hEDF:'Extra diurnas dominical/festivo',hENF:'Extra nocturnas dominical/festivo',
+hRN:'Horas con recargo nocturno (35%)',hRDF:'Horas con recargo dominical/festivo (90%)',
+hrs_note:'Nocturno: entre 7:00 p. m. y 6:00 a. m. En recargos se suma solo el porcentaje adicional, porque la hora ordinaria ya está dentro del salario mensual.',
+stub:'Desprendible de pago',company:'Empresa',employee:'Trabajador',concept:'Concepto',earned:'Devengado',deduct:'Deducciones',
+c_sal:'Salario básico ({d} días)',c_aux:'Auxilio de transporte',c_ot:'Horas extra',c_sur:'Recargos nocturnos y dominicales',
+c_p_ded:'Deducción permiso no remunerado ({d} días)',c_inc_pay:'Incapacidad ({d} días al {p}%)',
+c_h:'Salud (4%)',c_p:'Pensión (4%)',c_f:'Fondo de solidaridad (1%)',t_e:'Totales',net:'Neto a pagar',
+prov:'Lo que tu empleador provisiona este mes (informativo)',ces:'Cesantías',int:'Intereses a cesantías',pri:'Prima de servicios',vac:'Vacaciones',
+print:'Imprimir o guardar PDF',copy:'Copiar texto',copied:'Copiado',
+foot:'Estimación orientativa con parámetros de 2026 (SMMLV, auxilio de transporte, Ley 2466 de 2025). No incluye retención en la fuente ni otros casos particulares. Tu liquidación oficial puede variar.',
+sugB:['Bono de alimentación','Comisión','Bono de productividad'],sugD:['Alimentación','Préstamo','Libranza','Aporte voluntario'],
+s_cal:'Calendario y horario (opcional)',use_cal:'Calcular con el calendario',t1:'Hora de entrada',t2:'Hora de salida',brk:'Descanso (minutos)',wkh:'Horas semanales contratadas',incp:'Pago de incapacidad (%)',
+start_date:'Inicio de labores',start_date_hint:'Los días anteriores a esta fecha no se liquidan (no hacías parte de la empresa). Déjalo vacío si trabajaste todo el mes.',
+b_w:'Trabajado',b_d:'Descanso',b_p:'Permiso sin pago',b_i:'Incapacidad',b_a:'Automático',holi:'Festivo',
+cal_h:'Toca un día para editar su tipo y su horario. El punto rojo marca los festivos. Usa los botones "Sem" o "Mes" para moverte, o el selector de fecha para saltar a un día concreto.',
+sm:'Trabajados: {W}. Festivos: {H}. Permiso: {P}. Incapacidad: {I}. Horas: {h} (extra: {o}).',
+c_inc:'Incapacidad',imss:'IMSS (aprox. 2,4%)',jub:'Jubilación (11%)',os:'Obra social (3%)',pami:'PAMI (3%)',afp:'AFP (aprox. 11,4%)',hcl:'Salud (7%)',afc:'Seguro de cesantía (0,6%)',onp:'ONP o AFP (aprox. 13%)',
+ag:'Aguinaldo',pvac:'Prima vacacional',sac:'Aguinaldo (SAC)',gr:'Gratificaciones',cts:'CTS',
+hm:'Festivos del mes',nohol:'No hay festivos este mes.',hrs_d:'Detalle de horas',wk:'Semana',wh:'Trabajadas',wl:'Límite',wo:'Extra',
+hsum:'Trabajadas: {h} h. Ordinarias: {o} h. Extra pagadas: {e} h. Con recargo nocturno: {n} h. Con recargo dominical o festivo: {f} h.',
+c_otd:'Horas extra diurnas',c_otn:'Horas extra nocturnas',c_otf:'Horas extra dominicales o festivas',c_srn:'Recargo nocturno',c_srf:'Recargo dominical o festivo',
+pm:'Mes anterior',nm:'Mes siguiente',pw:'Semana anterior',nw:'Semana siguiente',today:'Hoy',cp_w:'Copiar horario a la semana',cp_m:'Copiar horario al mes',e_in:'Entrada',e_out:'Salida'},
+en:{title:'Salary calculator',sub:'Colombia 2026. Free, no sign-up; your data stays on this device.',
+s_sal:'Salary',base:'Monthly base salary ({c})',min:'Use minimum wage',days:'Days worked this month',
+s_bon:'Bonuses',add_b:'Add bonus',bon_hint:'Salary-type: counts toward the health and pension base. Non-salary: paid in full.',
+s_des:'Deductions',add_d:'Add deduction',name:'Description',amount:'Amount',sal:'Salary-type',nosal:'Non-salary',del:'Remove',
+bonus:'Bonus',disc:'Deduction',
+s_hrs:'Overtime and surcharges',hED:'Daytime overtime',hEN:'Night overtime',hEDF:'Daytime overtime, Sunday/holiday',hENF:'Night overtime, Sunday/holiday',
+hRN:'Hours with night surcharge (35%)',hRDF:'Hours with Sunday/holiday surcharge (90%)',
+hrs_note:'Night: 7:00 p.m. to 6:00 a.m. Surcharges add only the extra percentage, since the regular hour is already inside the monthly salary.',
+stub:'Pay stub',company:'Company',employee:'Employee',concept:'Item',earned:'Earnings',deduct:'Deductions',
+c_sal:'Base salary ({d} days)',c_aux:'Transport allowance',c_ot:'Overtime',c_sur:'Night and Sunday surcharges',
+c_p_ded:'Unpaid leave deduction ({d} days)',c_inc_pay:'Sick leave ({d} days at {p}%)',
+c_h:'Health (4%)',c_p:'Pension (4%)',c_f:'Solidarity fund (1%)',t_e:'Totals',net:'Net pay',
+prov:'What your employer sets aside this month (info only)',ces:'Severance',int:'Severance interest',pri:'Service bonus',vac:'Vacation',
+print:'Print or save PDF',copy:'Copy text',copied:'Copied',
+foot:'Estimate using 2026 parameters (minimum wage, transport allowance, Law 2466 of 2025). Excludes withholding tax and special cases. Your official payroll may differ.',
+sugB:['Meal bonus','Commission','Productivity bonus'],sugD:['Meals','Loan','Payroll loan','Voluntary contribution'],
+s_cal:'Calendar and schedule (optional)',use_cal:'Calculate from the calendar',t1:'Start time',t2:'End time',brk:'Break (minutes)',wkh:'Contracted weekly hours',incp:'Sick leave pay (%)',
+start_date:'Employment start',start_date_hint:'Days before this date are not paid (you were not employed). Leave empty if you worked the whole month.',
+b_w:'Worked',b_d:'Day off',b_p:'Unpaid leave',b_i:'Sick leave',b_a:'Automatic',holi:'Holiday',
+cal_h:'Tap a day to edit its type and schedule. The red dot marks holidays. Use "Sem" or "Mes" buttons to move, or the date picker to jump to a specific day.',
+sm:'Worked: {W}. Holidays: {H}. Leave: {P}. Sick: {I}. Hours: {h} (overtime: {o}).',
+c_inc:'Sick leave',imss:'IMSS (approx. 2.4%)',jub:'Pension (11%)',os:'Health plan (3%)',pami:'PAMI (3%)',afp:'AFP (approx. 11.4%)',hcl:'Health (7%)',afc:'Unemployment insurance (0.6%)',onp:'ONP or AFP (approx. 13%)',
+ag:'Christmas bonus',pvac:'Vacation premium',sac:'Bonus (SAC)',gr:'Legal bonuses',cts:'CTS',
+hm:'Holidays this month',nohol:'No holidays this month.',hrs_d:'Hours breakdown',wk:'Week',wh:'Worked',wl:'Limit',wo:'Overtime',
+hsum:'Worked: {h} h. Regular: {o} h. Overtime paid: {e} h. With night surcharge: {n} h. With Sunday or holiday surcharge: {f} h.',
+c_otd:'Daytime overtime',c_otn:'Night overtime',c_otf:'Sunday or holiday overtime',c_srn:'Night surcharge',c_srf:'Sunday or holiday surcharge',
+pm:'Previous month',nm:'Next month',pw:'Previous week',nw:'Next week',today:'Today',cp_w:'Copy schedule to the week',cp_m:'Copy schedule to the month',e_in:'Start',e_out:'End'}
+};
+const K={
+CO:{nm:'Colombia',cur:'COP',loc:'es-CO',min:1750905,dv:210,night:19,nr:.35,sun:.9,hol:.9,ot:[1.25,1.75],od:[2.15,2.65],inc:66.67,aux:[249095,2],ded:[['c_h',.04],['c_p',.04]],fsp:[4,.01],
+ wk:[['2026-07-15',42],['2025-07-15',44],['2024-07-15',46],['2023-07-15',47],['',48]],dm:9,dvm:5,
+ f:['01-01','05-01','07-20','08-07','12-08','12-25'],m:['01-06','03-19','06-29','08-15','10-12','11-01','11-11'],e:[-3,-2,43,64,71],
+ pv:[['ces',.0833],['int',.01],['pri',.0833],['vac',.0417,1]]},
+MX:{nm:'México',cur:'MXN',loc:'es-MX',min:9582,dv:240,night:20,nr:0,sun:.25,hol:1,ot:[2,2],od:[3,3],t:{p:'w',h:9,m:3},inc:60,ded:[['imss',.02375]],
+ f:['01-01','05-01','09-16','12-25'],n:[[2,1],[3,3],[11,3]],pv:[['ag',.0411],['vac',.0329,1],['pvac',.0082,1]]},
+AR:{nm:'Argentina',cur:'ARS',loc:'es-AR',min:376600,dv:200,night:21,nr:0,sun:1,hol:1,ot:[1.5,1.5],od:[2,2],inc:100,ded:[['jub',.11],['os',.03],['pami',.03]],
+ f:['01-01','03-24','04-02','05-01','05-25','06-17','06-20','07-09','08-17','10-12','11-20','12-08','12-25'],e:[-48,-47,-2],pv:[['sac',.0833],['vac',.0384,1]]},
+CL:{nm:'Chile',cur:'CLP',loc:'es-CL',min:539000,dv:182,night:21,nr:0,sun:0,hol:0,ot:[1.5,1.5],od:[1.5,1.5],inc:100,ded:[['afp',.114],['hcl',.07],['afc',.006]],
+ f:['01-01','05-01','05-21','06-21','07-16','08-15','09-18','09-19','10-31','11-01','12-08','12-25'],m:['06-29','10-12'],e:[-2,-1],pv:[['vac',.0577,1]]},
+PE:{nm:'Perú',cur:'PEN',loc:'es-PE',min:1130,dv:240,night:22,nr:.35,sun:.5,hol:1,ot:[1.25,1.25],od:[2.25,2.25],t:{p:'d',h:2,m:1.35},inc:100,ded:[['onp',.13]],
+ f:['01-01','05-01','06-07','06-29','07-23','07-28','07-29','08-06','08-30','10-08','11-01','12-08','12-09','12-25'],e:[-3,-2],pv:[['gr',.1817],['cts',.0972],['vac',.0833,1]]}};
+const NM={
+CO:['Año Nuevo','Día del Trabajo','Día de la Independencia','Batalla de Boyacá','Inmaculada Concepción','Navidad','Reyes Magos','San José','San Pedro y San Pablo','Asunción de la Virgen','Día de la Raza','Todos los Santos','Independencia de Cartagena','Jueves Santo','Viernes Santo','Ascensión del Señor','Corpus Christi','Sagrado Corazón'],
+MX:['Año Nuevo','Día del Trabajo','Día de la Independencia','Navidad','Día de la Constitución','Natalicio de Benito Juárez','Día de la Revolución'],
+AR:['Año Nuevo','Día de la Memoria','Día de Malvinas','Día del Trabajo','Revolución de Mayo','Paso a la Inmortalidad de Güemes','Día de la Bandera','Día de la Independencia','Paso a la Inmortalidad de San Martín','Diversidad Cultural','Soberanía Nacional','Inmaculada Concepción','Navidad','Carnaval','Carnaval','Viernes Santo'],
+CL:['Año Nuevo','Día del Trabajo','Glorias Navales','Pueblos Indígenas','Virgen del Carmen','Asunción de la Virgen','Independencia','Glorias del Ejército','Iglesias Evangélicas','Todos los Santos','Inmaculada Concepción','Navidad','San Pedro y San Pablo','Encuentro de Dos Mundos','Viernes Santo','Sábado Santo'],
+PE:['Año Nuevo','Día del Trabajo','Batalla de Arica y Día de la Bandera','San Pedro y San Pablo','Día de la Fuerza Aérea','Fiestas Patrias','Fiestas Patrias','Batalla de Junín','Santa Rosa de Lima','Combate de Angamos','Todos los Santos','Inmaculada Concepción','Batalla de Ayacucho','Navidad','Jueves Santo','Viernes Santo']};
+let cty='CO',brush='W',mark={};
+const pad=n=>String(n).padStart(2,'0'),ds=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+const per=()=>($('period').value||new Date().toISOString().slice(0,7)).split('-').map(Number);
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31);return new Date(y,mo-1,(h+l-7*m+114)%31+1)}
+let sel='';const HC={};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),fmt=d=>ds(d.getFullYear(),d.getMonth()+1,d.getDate()),mon=d=>addD(d,-((d.getDay()+6)%7)),parse=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8)),fmtD=(d,o)=>new Intl.DateTimeFormat(lang,o).format(d);
+function hols(y){const key=cty+y;if(HC[key])return HC[key];const k=K[cty],nm=NM[cty],o={},E=easter(y);let i=0;
+ const mk=(x,n)=>o[fmt(x)]=n;
+ (k.f||[]).forEach(x=>o[y+'-'+x]=nm[i++]);
+ (k.m||[]).forEach(x=>{const[m,d]=x.split('-').map(Number),z=new Date(y,m-1,d);mk(addD(z,(8-z.getDay())%7),nm[i++])});
+ (k.e||[]).forEach(n=>mk(addD(E,n),nm[i++]));
+ (k.n||[]).forEach(([m,n])=>{const z=new Date(y,m-1,1);mk(addD(z,(8-z.getDay())%7+7*(n-1)),nm[i++])});
+ return HC[key]=o}
+const hn=d=>hols(d.getFullYear())[fmt(d)]||'',rec=s=>mark[s]||{};
+const eff=d=>rec(fmt(d)).t||(hn(d)?'H':d.getDay()%6===0?'D':'W');
+const wkOf=d=>+$('wkh').value||K[cty].wk.find(x=>fmt(d)>=x[0])[1];
+const dvf=()=>{const k=K[cty],[y,m]=per();return k.dvm?k.dvm*wkOf(new Date(y,m,0)):k.dv};
+function mins(s){const r=rec(s),p=x=>{const[h,m]=x.split(':').map(Number);return h*60+m},a=p(r.a||$('t1').value);let b=p(r.b||$('t2').value);if(b<=a)b+=1440;
+ return{a,t:Math.max(0,b-a-(r.k!=null?r.k:(+$('brk').value||0)))}}
+function getEmpStart(){const[py,pm]=per(),f=new Date(py,pm-1,1),sv=$('startDate').value;
+ if(sv){const p=parse(sv);if(p>f)return p}return f}
+function renderCal(){
+  const[y,m]=per(),f=new Date(y,m-1,1),l=new Date(y,m,0),es=getEmpStart();
+  $('mt').textContent=fmtD(f,{month:'long',year:'numeric'});
+  let h=[...Array(7)].map((_,i)=>`<b>${fmtD(new Date(2024,0,1+i),{weekday:'narrow'})}</b>`).join('');
+  for(let d=mon(f);d<=addD(mon(l),6);d=addD(d,1)){
+    const s=fmt(d),ty=eff(d),name=hn(d),hr=ty==='W'?mins(s).t/60:0,pre=d<es;
+    h+=`<button type="button" class="c ${ty}${name?' hl':''}${d.getMonth()!==m-1?' out':''}${s===sel?' sel':''}${pre?' pre':''}" data-d="${s}" title="${esc(name)}"><span>${d.getDate()}</span><small>${hr&&!pre?+hr.toFixed(1)+'h':''}</small></button>`}
+  $('cal').innerHTML=h;
+  const H=hols(y),li=Object.keys(H).filter(s=>s.slice(0,7)===y+'-'+pad(m)).sort();
+  $('hl').innerHTML=`<strong>${t('hm')}</strong>`+(li.length?li.map(s=>`<div><span>${fmtD(parse(s),{weekday:'short',day:'numeric'})}</span><span>${esc(H[s])}</span></div>`).join(''):`<div>${t('nohol')}</div>`);
+}
+function renderEd(){
+  $('dayEd').hidden=!sel;if(!sel)return;
+  const d=parse(sel),r=rec(sel);
+  $('dt').textContent=fmtD(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(hn(d)?' ('+hn(d)+')':'');
+  document.querySelectorAll('#brush button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b?x.dataset.b===r.t:!r.t));
+  $('da').value=r.a||$('t1').value;$('db').value=r.b||$('t2').value;$('dk').value=r.k!=null?r.k:$('brk').value;
+}
+function calCalc(vh,empStart){
+  const k=K[cty],[y,m]=per(),f=new Date(y,m-1,1),l=new Date(y,m,0),r={W:0,H:0,P:0,I:0,hrs:0,wks:[],c:{otd:[0,0],otn:[0,0],otf:[0,0],srn:[0,0],srf:[0,0]}};
+  for(let w=mon(f);w<=l;w=addD(w,7)){
+    const lim=wkOf(w)*60,wr={a:w,h:0,o:0,lim:lim/60};let ord=0,cum=0;
+    for(let i=0;i<7;i++){
+      const d=addD(w,i),s=fmt(d),inP=d>=f&&d<=l,ty=eff(d),pre=d<empStart;
+      if(pre){if(inP&&ty!=='W'){}continue}
+      if(ty!=='W'){if(inP&&r[ty]!==undefined)r[ty]++;continue}
+      const{a,t}=mins(s),name=hn(d),dom=d.getDay()===0||!!name,dr=name?k.hol:k.sun;let dn=0,dc=0;
+      if(inP){r.W++;r.hrs+=t/60;wr.h+=t/60}
+      for(let j=0;j<t;j++){
+        const mm=(a+j)%1440,nt=mm>=k.night*60||mm<360?1:0;
+        if(dn<k.dm*60&&ord<lim){dn++;ord++;
+          if(inP){if(nt&&k.nr){r.c.srn[0]++;r.c.srn[1]+=vh*k.nr/60}if(dom&&dr){r.c.srf[0]++;r.c.srf[1]+=vh*dr/60}}}
+        else{dn++;let x=dom?k.od[nt]:k.ot[nt];
+          if(k.t&&!dom){const q=k.t.p==='w'?++cum:++dc;if(q>k.t.h*60)x=k.t.m}
+          if(inP){const c=r.c[dom?'otf':nt?'otn':'otd'];c[0]++;c[1]+=vh*x/60;wr.o++}}
+      }
+    }
+    r.wks.push(wr)}
+  r.oh=(r.c.otd[0]+r.c.otn[0]+r.c.otf[0])/60;
+  return r}
+function setCty(c){cty=c;$('country').value=c;$('base').value=K[c].min;$('incp').value=K[c].inc;applyLang()}
+
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+let lang=(navigator.language||'es').toLowerCase().startsWith('en')?'en':'es';
+try{lang=localStorage.getItem('lang')||lang}catch(e){}
+let bon=[],des=[];
+const t=k=>T[lang][k];
+const money=n=>new Intl.NumberFormat(lang==='es'?K[cty].loc:'en-US',{style:'currency',currency:K[cty].cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(n);
+
+function rows(el,arr,k){
+  $(el).innerHTML=arr.map((r,i)=>`<div class="row" data-k="${k}" data-i="${i}"><input class="n" list="dl-${k}" placeholder="${t('name')}" aria-label="${t('name')}" value="${esc(r.name)}"><input class="v" type="number" inputmode="numeric" min="0" placeholder="${t('amount')}" aria-label="${t('amount')}" value="${r.amount||''}">`+
+  (k==='b'?`<select class="s" aria-label="${t('sal')}"><option value="1"${r.sal?' selected':''}>${t('sal')}</option><option value="0"${r.sal?'':' selected'}>${t('nosal')}</option></select>`:'')+
+  `<button type="button" class="x" aria-label="${t('del')}">×</button></div>`).join('');
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i).replace('{c}',K[cty].cur));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));renderCal();
+  $('dl-b').innerHTML=t('sugB').map(s=>`<option value="${s}">`).join('');
+  $('dl-d').innerHTML=t('sugD').map(s=>`<option value="${s}">`).join('');
+  rows('bonL',bon,'b');rows('desL',des,'d');calc();
+}
+function calc(){
+  const k=K[cty],g=id=>parseFloat($(id).value)||0,R=Math.round,base=g('base'),use=$('useCal').checked,fh=m=>+(m/60).toFixed(1);
+  $('dias').disabled=use;
+  const[py,pm]=per(),firstOfMonth=new Date(py,pm-1,1),lastOfMonth=new Date(py,pm,0),empStart=getEmpStart();
+  const isFullMonth=empStart<=firstOfMonth;
+  const daysEmployed=empStart>lastOfMonth?0:Math.round((lastOfMonth-empStart)/86400000)+1;
+  $('wkh').placeholder=wkOf(firstOfMonth);
+  const vh=base/dvf();
+  let manualDays=parseFloat($('dias').value);manualDays=isNaN(manualDays)?30:Math.min(30,Math.max(0,manualDays));
+  let nominalDays=manualDays,pDays=0,iDays=0,incPay=0,x=null,ex;
+  if(use){x=calCalc(vh,empStart);nominalDays=isFullMonth?30:Math.min(daysEmployed,30);
+    pDays=x.P;iDays=x.I;incPay=R(base*iDays*g('incp')/100/30);
+    const c=x.c;
+    ex=[['c_otd',c.otd],['c_otn',c.otn],['c_otf',c.otf],['c_srn',c.srn],['c_srf',c.srf]].map(([n,a])=>[t(n)+(a[0]?` (${fh(a[0])} h)`:''),R(a[1]),0]);
+    $('calS').textContent=t('sm').replace('{W}',x.W).replace('{H}',x.H).replace('{P}',x.P).replace('{I}',x.I).replace('{h}',x.hrs.toFixed(1)).replace('{o}',x.oh.toFixed(1))}
+  else{$('calS').textContent='';
+    ex=[[t('c_ot'),R(g('hED')*vh*k.ot[0]+g('hEN')*vh*k.ot[1]+g('hEDF')*vh*k.od[0]+g('hENF')*vh*k.od[1]),0],[t('c_sur'),R(g('hRN')*vh*k.nr+g('hRDF')*vh*k.sun),0]]}
+  const salDays=Math.max(0,nominalDays-iDays);
+  const salDisplay=R(base*salDays/30);
+  const pDed=pDays>0?R(base*pDays/30):0;
+  const auxDays=Math.max(0,nominalDays-pDays-iDays);
+  const aux=k.aux&&base&&base<=k.aux[1]*k.min?R(k.aux[0]/30*auxDays):0;
+  const ot=ex.slice(0,3).reduce((s,r)=>s+r[1],0),sur=ex.slice(3,5).reduce((s,r)=>s+r[1],0);
+  const bs=sum(bon.filter(b=>b.sal)),bn=sum(bon.filter(b=>!b.sal));
+  const ibc=salDisplay-pDed+incPay+ot+sur+bs;
+  const dl=k.ded.map(y=>[y[0],R(ibc*y[1])]);
+  if(k.fsp&&ibc>=k.fsp[0]*k.min)dl.push(['c_f',R(ibc*k.fsp[1])]);
+  const dd=sum(des),earned=salDisplay-pDed+incPay+aux+ot+sur+bs+bn,ded=dl.reduce((s,y)=>s+y[1],0)+dd,net=earned-ded;
+  const pb=salDisplay-pDed+incPay+aux+ot+sur+bs;
+  const L=[];
+  L.push([t('c_sal').replace('{d}',salDays),salDisplay,0]);
+  if(pDed>0)L.push([t('c_p_ded').replace('{d}',pDays),0,pDed]);
+  if(incPay>0)L.push([t('c_inc_pay').replace('{d}',iDays).replace('{p}',g('incp')),incPay,0]);
+  L.push([t('c_aux'),aux,0]);
+  L.push(...ex);
+  L.push(...bon.filter(b=>+b.amount).map(b=>[b.name||t('bonus'),+b.amount,0]));
+  L.push(...dl.map(y=>[t(y[0]),0,y[1]]));
+  L.push(...des.filter(y=>+y.amount).map(y=>[y.name||t('disc'),0,+y.amount]));
+  const L2=L.filter(r=>r[1]||r[2]);
+  $('lines').innerHTML=L2.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]?money(r[1]):''}</td><td class="d">${r[2]?'−'+money(r[2]):''}</td></tr>`).join('')+
+    `<tr class="t"><td>${t('t_e')}</td><td>${money(earned)}</td><td class="d">${ded?'−'+money(ded):''}</td></tr>`;
+  const wl=x?x.wks.map(w=>[fmtD(w.a,{day:'numeric',month:'short'})+' – '+fmtD(addD(w.a,6),{day:'numeric',month:'short'}),+w.h.toFixed(1),w.lim,fh(w.o)]):[];
+  $('hrs').innerHTML=x?`<h3>${t('hrs_d')}</h3><table><thead><tr><th>${t('wk')}</th><th>${t('wh')}</th><th>${t('wl')}</th><th>${t('wo')}</th></tr></thead><tbody>${wl.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table><p class="hint">${t('hsum').replace('{h}',x.hrs.toFixed(1)).replace('{o}',(x.hrs-x.oh).toFixed(1)).replace('{e}',x.oh.toFixed(1)).replace('{n}',fh(x.c.srn[0])).replace('{f}',fh(x.c.srf[0]))}</p>`:'';
+  $('net').innerHTML=money(net)+'<small>'+k.cur+'</small>';$('netBox').classList.toggle('bad',net<0);
+  $('prov').innerHTML=`<strong>${t('prov')}</strong>`+k.pv.map(y=>`<div><span>${t(y[0])}</span><span>${money(R((y[2]?salDisplay-pDed+incPay+bs:pb)*y[1]))}</span></div>`).join('');
+  window._txt=[t('stub'),$('company').value,$('employee').value,$('period').value,'',...L2.map(r=>`${r[0]}: ${r[1]?money(r[1]):'−'+money(r[2])}`),'',...(x?[t('hrs_d')].concat(wl.map(r=>`${r[0]}: ${r[1]} h / ${r[2]} h, ${t('wo')}: ${r[3]} h`),['']):[]),`${t('net')}: ${money(net)} ${k.cur}`].join('\n');
+}
+
+document.addEventListener('input',e=>{
+  const row=e.target.closest('.row');
+  if(row){const a=row.dataset.k==='b'?bon:des,r=a[row.dataset.i];
+    if(e.target.classList.contains('n'))r.name=e.target.value;
+    if(e.target.classList.contains('v'))r.amount=e.target.value;
+    if(e.target.classList.contains('s'))r.sal=e.target.value==='1';}
+  if(e.target.id==='startDate')renderCal();
+  calc();
+});
+document.addEventListener('change',e=>{if(e.target.classList.contains('s'))calc();if(e.target.id==='startDate'){renderCal();calc()}});
+document.addEventListener('click',e=>{
+  const x=e.target.closest('.x');
+  if(x){const row=x.closest('.row');(row.dataset.k==='b'?bon:des).splice(+row.dataset.i,1);
+    rows('bonL',bon,'b');rows('desL',des,'d');calc();}
+});
+$('addB').onclick=()=>{bon.push({name:'',amount:'',sal:false});rows('bonL',bon,'b');calc()};
+$('addD').onclick=()=>{des.push({name:'',amount:''});rows('desL',des,'d');calc()};
+$('min').onclick=()=>{$('base').value=K[cty].min;calc()};
+$('useCal').onchange=calc;
+$('country').onchange=e=>setCty(e.target.value);
+$('period').addEventListener('input',()=>{renderCal();renderEd();calc()});
+$('jump').addEventListener('change',()=>{if($('jump').value){const d=parse($('jump').value);$('period').value=d.getFullYear()+'-'+pad(d.getMonth()+1);renderCal();calc()}});
+const shift=n=>{const[y,m]=per(),d=new Date(y,m-1+n,1);$('period').value=d.getFullYear()+'-'+pad(d.getMonth()+1);renderCal();calc()};
+$('pm').onclick=()=>shift(-1);$('nm').onclick=()=>shift(1);
+$('pw').onclick=()=>{const d=addD(parse($('period').value+'-01'),-7);$('period').value=d.getFullYear()+'-'+pad(d.getMonth()+1);renderCal();calc()};
+$('nw').onclick=()=>{const d=addD(parse($('period').value+'-01'),7);$('period').value=d.getFullYear()+'-'+pad(d.getMonth()+1);renderCal();calc()};
+$('today').onclick=()=>{$('period').value=new Date().toISOString().slice(0,7);renderCal();calc()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#brush button');
+  if(b&&sel){const v=b.dataset.b;mark[sel]=mark[sel]||{};if(v)mark[sel].t=v;else delete mark[sel].t;renderCal();renderEd();calc()}
+  const c=e.target.closest('.c');
+  if(c&&!c.classList.contains('pre')){sel=c.dataset.d;renderCal();renderEd()}
+});
+['da','db','dk'].forEach(id=>$(id).oninput=()=>{if(sel){mark[sel]=Object.assign(mark[sel]||{},{a:$('da').value,b:$('db').value,k:+$('dk').value||0});renderCal()}});
+const cp=days=>{const v={a:$('da').value,b:$('db').value,k:+$('dk').value||0};days.forEach(d=>{if(eff(d)==='W')mark[fmt(d)]=Object.assign(mark[fmt(d)]||{},v)});renderCal();calc()};
+$('cpW').onclick=()=>{if(sel){const w=mon(parse(sel));cp([...Array(7)].map((_,i)=>addD(w,i)))}};
+$('cpM').onclick=()=>{const[y,m]=per();cp([...Array(new Date(y,m,0).getDate())].map((_,i)=>new Date(y,m-1,i+1)))};
+
+$('print').onclick=()=>window.print();
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(window._txt);const b=$('copy'),o=b.textContent;b.textContent=t('copied');setTimeout(()=>b.textContent=o,1500)}catch(e){}
+};
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('lang',lang)}catch(e){}applyLang()});
+
+$('country').innerHTML=Object.keys(K).map(c=>`<option value="${c}">${K[c].nm} (${K[c].cur})</option>`).join('');$('country').value=cty;$('base').value=K[cty].min;$('incp').value=K[cty].inc;
+$('period').value=new Date().toISOString().slice(0,7);
+applyLang();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/serviceworker.js')
+        .then(registration => {
+          console.log('Service Worker registrado con éxito:', registration.scope);
+        })
+        .catch(error => {
+          console.log('Fallo al registrar el Service Worker:', error);
+        });
+    });
+  }
+</script>
+</body>
+</html>
