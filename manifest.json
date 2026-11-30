@@ -1,18 +1,27 @@
 {
-  "id": "/",
+  "id": "/C.salario",
   "name": "Calculadora de Salario",
-  "short_name": "Calc. Salario",
+  "short_name": "Calcular Salario",
   "description": "Calculadora de salario devengado, horas extra y recargos para Colombia y Latinoamérica.",
   "lang": "es-CO",
   "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/https://calcularsalario.miguelkometa7.workers.dev/",
   "scope": "/",
-  "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui", "browser"],
+  "display": "fullscreen",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#EDF1EF",
   "theme_color": "#5B46C8",
-  "categories": ["business", "finance", "productivity"],
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
