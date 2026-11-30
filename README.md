@@ -1,4 +1,4 @@
-# 💼 Calculadora Salarial Multipaís (`app-libre_Lrc-personalizado`)
+# 💼 Calculadora Salarial Multipaís (`app-libre_Calculadora-Salario`)
 
 Aplicación web ligera y adaptable (lista para compilar como **APK** en Android) diseñada para que cualquier trabajador o profesional pueda calcular su salario neto, deducciones y prestaciones sociales de forma precisa según la legislación laboral vigente de su país.
 
@@ -27,7 +27,7 @@ Actualmente la herramienta cuenta con motores de cálculo configurados para:
   * Prestaciones y beneficios legales (cesantías, intereses a las cesantías, primas, aguinaldos o gratificaciones según corresponda a cada país).
   * **Total Neto a Pagar**.
 * **Exportación y Envío:** Genera un reporte en **PDF** listo para descargar en tu dispositivo o envíalo directamente a tu contador laboral para su revisión.
-* **Listo para Móvil (Web-to-APK):** Construido en un único archivo HTML limpio y autocontenido (`app-libre_Lrc-personalizado.html`), ideal para empaquetar como aplicación Android mediante herramientas como Capacitor, Cordova o WebView.
+* **Listo para Móvil (Web-to-APK):** Construido en un único archivo HTML limpio y autocontenido (`app-libre_Calculadora-Salario.html`), ideal para empaquetar como aplicación Android mediante herramientas como Capacitor, Cordova o WebView.
 
 ---
 
@@ -43,7 +43,7 @@ Actualmente la herramienta cuenta con motores de cálculo configurados para:
 
 ## 📱 Compilación a APK (Android)
 
-Al estar desarrollado en HTML estándar (`app-libre_Lrc-personalizado.html`), puedes convertir este proyecto en una APK instalable utilizando cualquiera de estas alternativas:
+Al estar desarrollado en HTML estándar (`app-libre_Calculadora-Salario.html`), puedes convertir este proyecto en una APK instalable utilizando cualquiera de estas alternativas:
 
 * **Capacitor / Ionic:** Envuelve el archivo HTML en un proyecto nativo de Android Studio.
 * **Apache Cordova:** Empaqueta los recursos web como aplicación móvil híbrida.
