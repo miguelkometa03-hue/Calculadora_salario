@@ -5,7 +5,7 @@
   "description": "Calculadora de salario devengado, horas extra y recargos para Colombia y Latinoamérica.",
   "lang": "es-CO",
   "dir": "ltr",
-  "start_url": "/https://calcularsalario.miguelkometa7.workers.dev/",
+  "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
   "display_override": [
