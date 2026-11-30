@@ -3,7 +3,6 @@
 <head>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#5B46C8">
-<!-- Icono para dispositivos Apple (iOS) -->
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,7 +54,7 @@ tr.t td{font-weight:700;border-bottom:0;padding-top:10px}
 .net.bad b{color:var(--neg)}
 .prov{font-size:.8rem;color:var(--mut);margin-top:12px}
 .prov div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
-.acts{display:flex;gap:8px;margin-top:16px}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .acts .btn{flex:1}
 footer{grid-column:1/-1;font-size:.78rem;color:var(--mut);padding-bottom:20px}
 label.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0}
@@ -84,6 +83,10 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0}
 .hll div{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;padding:4px 0;border-bottom:1px solid #E6ECE9}
 .hrs h3{margin:16px 0 6px;font-size:.9rem}
 .net b small{font-size:.8rem;font-weight:600;margin-left:6px;color:var(--mut)}
+.law-box{font-size:.85rem;color:var(--mut);line-height:1.6;background:#fff;padding:12px;border-radius:8px;border:1px solid var(--line);margin-top:12px}
+.hist-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;font-size:.85rem}
+.hist-item button{border:0;background:none;cursor:pointer;font-size:1.1rem;color:var(--neg)}
+.hist-item button.load{color:var(--acc);margin-right:8px}
 @media(max-width:820px){.wrap{grid-template-columns:1fr;gap:12px}.stub{position:static}.row[data-k=b]{grid-template-columns:1fr 100px auto}.row[data-k=b] .s{grid-column:1/3}}
 @media print{body{background:#fff}.no-print{display:none!important}.wrap{display:block;padding:0}.stub{box-shadow:none;padding:0;position:static}.cut{margin:14px 0 0;padding:16px 0 0}}
 </style>
@@ -174,8 +177,20 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0}
         <div><label for="hRN" data-i="hRN"></label><input id="hRN" type="number" min="0" step="0.5" value="0"></div>
         <div><label for="hRDF" data-i="hRDF"></label><input id="hRDF" type="number" min="0" step="0.5" value="0"></div>
       </div>
-      <p class="hint" data-i="hrs_note"></p>
+      <p class="hint" id="hrs_note_dyn"></p>
     </details>
+  </section>
+
+  <section>
+    <details>
+      <summary data-i="s_law"></summary>
+      <div class="law-box" id="lawContent"></div>
+    </details>
+  </section>
+
+  <section>
+    <h2 data-i="s_hist"></h2>
+    <div id="histList"></div>
   </section>
 </main>
 
@@ -199,6 +214,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0}
     <div class="acts no-print">
       <button type="button" class="btn solid" id="print" data-i="print"></button>
       <button type="button" class="btn" id="copy" data-i="copy"></button>
+      <button type="button" class="btn" id="save" data-i="save"></button>
     </div>
   </div>
 </aside>
@@ -214,14 +230,15 @@ s_bon:'Bonificaciones',add_b:'Agregar bonificación',bon_hint:'Salarial: suma a 
 s_des:'Descuentos',add_d:'Agregar descuento',name:'Concepto',amount:'Valor',sal:'Salarial',nosal:'No salarial',del:'Quitar',
 bonus:'Bonificación',disc:'Descuento',
 s_hrs:'Horas extra y recargos',hED:'Extra diurnas',hEN:'Extra nocturnas',hEDF:'Extra diurnas dominical/festivo',hENF:'Extra nocturnas dominical/festivo',
-hRN:'Horas con recargo nocturno (35%)',hRDF:'Horas con recargo dominical/festivo (90%)',
-hrs_note:'Nocturno: entre 7:00 p. m. y 6:00 a. m. En recargos se suma solo el porcentaje adicional, porque la hora ordinaria ya está dentro del salario mensual.',
+hRN:'Horas con recargo nocturno ({nr}%)',hRDF:'Horas con recargo dominical/festivo ({sr}%)',
+hrs_note:'Nocturno: entre las {n}:00 y las 6:00. En recargos se suma solo el porcentaje adicional, porque la hora ordinaria ya está incluida en el salario mensual.',
+s_law:'Código laboral y distribución del pago',s_hist:'Historial de cálculos guardados',
 stub:'Desprendible de pago',company:'Empresa',employee:'Trabajador',concept:'Concepto',earned:'Devengado',deduct:'Deducciones',
 c_sal:'Salario básico ({d} días)',c_aux:'Auxilio de transporte',c_ot:'Horas extra',c_sur:'Recargos nocturnos y dominicales',
 c_p_ded:'Deducción permiso no remunerado ({d} días)',c_inc_pay:'Incapacidad ({d} días al {p}%)',
 c_h:'Salud (4%)',c_p:'Pensión (4%)',c_f:'Fondo de solidaridad (1%)',t_e:'Totales',net:'Neto a pagar',
 prov:'Lo que tu empleador provisiona este mes (informativo)',ces:'Cesantías',int:'Intereses a cesantías',pri:'Prima de servicios',vac:'Vacaciones',
-print:'Imprimir o guardar PDF',copy:'Copiar texto',copied:'Copiado',
+print:'Imprimir o guardar PDF',copy:'Copiar texto',save:'Guardar',copied:'Copiado',saved:'Guardado',
 foot:'Estimación orientativa con parámetros de 2026 (SMMLV, auxilio de transporte, Ley 2466 de 2025). No incluye retención en la fuente ni otros casos particulares. Tu liquidación oficial puede variar.',
 sugB:['Bono de alimentación','Comisión','Bono de productividad'],sugD:['Alimentación','Préstamo','Libranza','Aporte voluntario'],
 s_cal:'Calendario y horario (opcional)',use_cal:'Calcular con el calendario',t1:'Hora de entrada',t2:'Hora de salida',brk:'Descanso (minutos)',wkh:'Horas semanales contratadas',incp:'Pago de incapacidad (%)',
@@ -241,14 +258,15 @@ s_bon:'Bonuses',add_b:'Add bonus',bon_hint:'Salary-type: counts toward the healt
 s_des:'Deductions',add_d:'Add deduction',name:'Description',amount:'Amount',sal:'Salary-type',nosal:'Non-salary',del:'Remove',
 bonus:'Bonus',disc:'Deduction',
 s_hrs:'Overtime and surcharges',hED:'Daytime overtime',hEN:'Night overtime',hEDF:'Daytime overtime, Sunday/holiday',hENF:'Night overtime, Sunday/holiday',
-hRN:'Hours with night surcharge (35%)',hRDF:'Hours with Sunday/holiday surcharge (90%)',
-hrs_note:'Night: 7:00 p.m. to 6:00 a.m. Surcharges add only the extra percentage, since the regular hour is already inside the monthly salary.',
+hRN:'Hours with night surcharge ({nr}%)',hRDF:'Hours with Sunday/holiday surcharge ({sr}%)',
+hrs_note:'Night: between {n}:00 and 6:00. Surcharges add only the extra percentage, since the regular hour is already inside the monthly salary.',
+s_law:'Labor code and payment distribution',s_hist:'Saved calculations history',
 stub:'Pay stub',company:'Company',employee:'Employee',concept:'Item',earned:'Earnings',deduct:'Deductions',
 c_sal:'Base salary ({d} days)',c_aux:'Transport allowance',c_ot:'Overtime',c_sur:'Night and Sunday surcharges',
 c_p_ded:'Unpaid leave deduction ({d} days)',c_inc_pay:'Sick leave ({d} days at {p}%)',
 c_h:'Health (4%)',c_p:'Pension (4%)',c_f:'Solidarity fund (1%)',t_e:'Totals',net:'Net pay',
 prov:'What your employer sets aside this month (info only)',ces:'Severance',int:'Severance interest',pri:'Service bonus',vac:'Vacation',
-print:'Print or save PDF',copy:'Copy text',copied:'Copied',
+print:'Print or save PDF',copy:'Copy text',save:'Save',copied:'Copied',saved:'Saved',
 foot:'Estimate using 2026 parameters (minimum wage, transport allowance, Law 2466 of 2025). Excludes withholding tax and special cases. Your official payroll may differ.',
 sugB:['Meal bonus','Commission','Productivity bonus'],sugD:['Meals','Loan','Payroll loan','Voluntary contribution'],
 s_cal:'Calendar and schedule (optional)',use_cal:'Calculate from the calendar',t1:'Start time',t2:'End time',brk:'Break (minutes)',wkh:'Contracted weekly hours',incp:'Sick leave pay (%)',
@@ -282,7 +300,25 @@ MX:['Año Nuevo','Día del Trabajo','Día de la Independencia','Navidad','Día d
 AR:['Año Nuevo','Día de la Memoria','Día de Malvinas','Día del Trabajo','Revolución de Mayo','Paso a la Inmortalidad de Güemes','Día de la Bandera','Día de la Independencia','Paso a la Inmortalidad de San Martín','Diversidad Cultural','Soberanía Nacional','Inmaculada Concepción','Navidad','Carnaval','Carnaval','Viernes Santo'],
 CL:['Año Nuevo','Día del Trabajo','Glorias Navales','Pueblos Indígenas','Virgen del Carmen','Asunción de la Virgen','Independencia','Glorias del Ejército','Iglesias Evangélicas','Todos los Santos','Inmaculada Concepción','Navidad','San Pedro y San Pablo','Encuentro de Dos Mundos','Viernes Santo','Sábado Santo'],
 PE:['Año Nuevo','Día del Trabajo','Batalla de Arica y Día de la Bandera','San Pedro y San Pablo','Día de la Fuerza Aérea','Fiestas Patrias','Fiestas Patrias','Batalla de Junín','Santa Rosa de Lima','Combate de Angamos','Todos los Santos','Inmaculada Concepción','Batalla de Ayacucho','Navidad','Jueves Santo','Viernes Santo']};
+
+const LAWS={
+es:{
+CO:'En Colombia, la jornada laboral máxima es de 42 horas semanales (desde julio de 2026). Las horas extra se pagan con recargos sobre el valor de la hora ordinaria: diurnas +25%, nocturnas +75%. La jornada nocturna inicia a las 7:00 p.m. y va hasta las 6:00 a.m. Los domingos y festivos tienen recargo del 90% (o 115% si es extra diurna, 165% si es extra nocturna). El salario incluye auxilio de transporte si ganas hasta 2 SMMLV. Las deducciones de salud y pensión son del 4% cada una, y si ganas más de 4 SMMLV, se suma 1% al fondo de solidaridad.',
+MX:'En México, la jornada semanal es de 48 horas. La jornada nocturna inicia a las 8:00 p.m. y tiene un recargo del 35% en la ley (aunque el código permite ajustarlo). Los domingos tienen un recargo del 25%. Las horas extra se pagan al 200% las primeras 9 horas semanales y al 300% las excedentes. Las deducciones incluyen IMSS (aprox. 2.4%).',
+AR:'En Argentina, la jornada es de 48 horas semanales. La nocturna inicia a las 9:00 p.m. Los domingos y feriados tienen recargos especiales. Las horas extra se pagan al 150% en días hábiles y al 200% en feriados. Las deducciones incluyen jubilación (11%), obra social (3%) y PAMI (3%).',
+CL:'En Chile, la jornada es de 42 horas semanales (desde abril de 2026). La jornada nocturna inicia a las 9:00 p.m. Los domingos no tienen recargo general, pero los feriados sí. Las horas extra se pagan al 150%. Las deducciones incluyen AFP (aprox. 11.4%), salud (7%) y seguro de cesantía (0.6%).',
+PE:'En Perú, la jornada es de 48 horas semanales. La jornada nocturna inicia a las 10:00 p.m. y tiene un recargo del 35% (si es habitual). Las horas extra se pagan al 125% las primeras dos horas y luego al 135%. Las deducciones incluyen ONP o AFP (aprox. 13%).'
+},
+en:{
+CO:'In Colombia, the maximum workweek is 42 hours (from July 2026). Overtime is paid with surcharges over the regular hour: daytime +25%, nighttime +75%. Night shift starts at 7:00 p.m. and ends at 6:00 a.m. Sundays and holidays have a 90% surcharge (or 115% for daytime overtime, 165% for nighttime overtime). Transport allowance is included if you earn up to 2 minimum wages. Health and pension deductions are 4% each, plus 1% solidarity fund if you earn over 4 minimum wages.',
+MX:'In Mexico, the workweek is 48 hours. Night shift starts at 8:00 p.m. with a 35% surcharge by law (adjustable in code). Sundays have a 25% surcharge. Overtime is paid at 200% for the first 9 weekly hours and 300% thereafter. Deductions include IMSS (approx. 2.4%).',
+AR:'In Argentina, the workweek is 48 hours. Night shift starts at 9:00 p.m. Sundays and holidays have special surcharges. Overtime is paid at 150% on business days and 200% on holidays. Deductions include pension (11%), health plan (3%), and PAMI (3%).',
+CL:'In Chile, the workweek is 42 hours (from April 2026). Night shift starts at 9:00 p.m. Sundays have no general surcharge, but holidays do. Overtime is paid at 150%. Deductions include AFP (approx. 11.4%), health (7%), and unemployment insurance (0.6%).',
+PE:'In Peru, the workweek is 48 hours. Night shift starts at 10:00 p.m. with a 35% surcharge (if habitual). Overtime is paid at 125% for the first two hours, then 135%. Deductions include ONP or AFP (approx. 13%).'
+}};
+
 let cty='CO',brush='W',mark={};
+let history=JSON.parse(localStorage.getItem('calcHistory')||'[]');
 const pad=n=>String(n).padStart(2,'0'),ds=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
 const per=()=>($('period').value||new Date().toISOString().slice(0,7)).split('-').map(Number);
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31);return new Date(y,mo-1,(h+l-7*m+114)%31+1)}
@@ -366,7 +402,34 @@ function applyLang(){
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));renderCal();
   $('dl-b').innerHTML=t('sugB').map(s=>`<option value="${s}">`).join('');
   $('dl-d').innerHTML=t('sugD').map(s=>`<option value="${s}">`).join('');
+  
+  // Update dynamic texts
+  const k=K[cty];
+  $('hRN').previousElementSibling.textContent = t('hRN').replace('{nr}',k.nr*100);
+  $('hRDF').previousElementSibling.textContent = t('hRDF').replace('{sr}',k.sun*100);
+  $('hrs_note_dyn').textContent = t('hrs_note').replace('{n}',k.night);
+  $('lawContent').innerHTML = LAWS[lang][cty];
+  
   rows('bonL',bon,'b');rows('desL',des,'d');calc();
+  renderHist();
+}
+function renderHist(){
+  if(!history.length){$('histList').innerHTML=`<p class="hint">${lang==='es'?'No hay cálculos guardados.':'No saved calculations.'}</p>`;return}
+  $('histList').innerHTML=history.map((h,i)=>`<div class="hist-item"><div><strong>${h.cty} - ${h.period}</strong><br><small>${h.base} (${h.days} días) - ${h.employee||'Sin nombre'}</small></div><div><button type="button" class="load" data-i="${i}">📂</button><button type="button" class="del" data-i="${i}">🗑️</button></div></div>`).join('');
+}
+function saveHist(){
+  const item={cty,base:$('base').value,dias:$('dias').value,period:$('period').value,company:$('company').value,employee:$('employee').value,useCal:$('useCal').checked,startDate:$('startDate').value,t1:$('t1').value,t2:$('t2').value,brk:$('brk').value,wkh:$('wkh').value,incp:$('incp').value,bon:JSON.parse(JSON.stringify(bon)),des:JSON.parse(JSON.stringify(des)),mark:JSON.parse(JSON.stringify(mark))};
+  history.unshift(item);
+  localStorage.setItem('calcHistory',JSON.stringify(history));
+  renderHist();
+  const b=$('save'),o=b.textContent;b.textContent=t('saved');setTimeout(()=>b.textContent=o,1500);
+}
+function loadHist(i){
+  const h=history[i];
+  cty=h.cty;$('country').value=cty;$('base').value=h.base;$('dias').value=h.dias;$('period').value=h.period;$('company').value=h.company;$('employee').value=h.employee;
+  $('useCal').checked=h.useCal;$('startDate').value=h.startDate;$('t1').value=h.t1;$('t2').value=h.t2;$('brk').value=h.brk;$('wkh').value=h.wkh;$('incp').value=h.incp;
+  bon=h.bon;des=h.des;mark=h.mark;
+  applyLang();
 }
 function calc(){
   const k=K[cty],g=id=>parseFloat($(id).value)||0,R=Math.round,base=g('base'),use=$('useCal').checked,fh=m=>+(m/60).toFixed(1);
@@ -430,6 +493,8 @@ document.addEventListener('click',e=>{
   const x=e.target.closest('.x');
   if(x){const row=x.closest('.row');(row.dataset.k==='b'?bon:des).splice(+row.dataset.i,1);
     rows('bonL',bon,'b');rows('desL',des,'d');calc();}
+  if(e.target.classList.contains('load')){loadHist(+e.target.dataset.i)}
+  if(e.target.classList.contains('del')){history.splice(+e.target.dataset.i,1);localStorage.setItem('calcHistory',JSON.stringify(history));renderHist()}
 });
 $('addB').onclick=()=>{bon.push({name:'',amount:'',sal:false});rows('bonL',bon,'b');calc()};
 $('addD').onclick=()=>{des.push({name:'',amount:''});rows('desL',des,'d');calc()};
@@ -458,6 +523,7 @@ $('print').onclick=()=>window.print();
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(window._txt);const b=$('copy'),o=b.textContent;b.textContent=t('copied');setTimeout(()=>b.textContent=o,1500)}catch(e){}
 };
+$('save').onclick=saveHist;
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('lang',lang)}catch(e){}applyLang()});
 
 $('country').innerHTML=Object.keys(K).map(c=>`<option value="${c}">${K[c].nm} (${K[c].cur})</option>`).join('');$('country').value=cty;$('base').value=K[cty].min;$('incp').value=K[cty].inc;
