@@ -532,15 +532,13 @@ applyLang();
 </script>
 <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/serviceworker.js')
-        .then(registration => {
-          console.log('Service Worker registrado con éxito:', registration.scope);
-        })
-        .catch(error => {
-          console.log('Fallo al registrar el Service Worker:', error);
-        });
-    });
+    navigator.serviceWorker.register('/serviceworker.js')
+      .then(registration => {
+        console.log('Service Worker registrado con éxito:', registration.scope);
+      })
+      .catch(error => {
+        console.error('Fallo al registrar el Service Worker:', error);
+      });
   }
 </script>
 </body>
