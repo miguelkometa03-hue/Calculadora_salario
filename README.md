@@ -1,4 +1,4 @@
-# 💼 Calculadora Salarial Multipaís (`app-libre_Calculadora-Salario`)
+# 💼 Calculadora Salarial Multipaís (Misueldo = Calculadora de Salario)
 
 Aplicación web ligera y adaptable (lista para compilar como **APK** en Android) diseñada para que cualquier trabajador o profesional pueda calcular su salario neto, deducciones y prestaciones sociales de forma precisa según la legislación laboral vigente de su país.
 
