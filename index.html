@@ -2,13 +2,14 @@
 <html lang="es">
 <head>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#5B46C8">
+<meta name="theme-color" content="#191C3F">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculadora de salario</title>
+<title>MiSueldo</title>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+/* --- ESTILOS ORIGINALES --- */
 :root{--bg:#EDF1EF;--ink:#13201B;--mut:#5C6B64;--line:#D3DBD7;--acc:#0E6B4E;--accbg:#E1F0E9;--neg:#A23B2A;--paper:#fff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -89,6 +90,100 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0}
 .hist-item button.load{color:var(--acc);margin-right:8px}
 @media(max-width:820px){.wrap{grid-template-columns:1fr;gap:12px}.stub{position:static}.row[data-k=b]{grid-template-columns:1fr 100px auto}.row[data-k=b] .s{grid-column:1/3}}
 @media print{body{background:#fff}.no-print{display:none!important}.wrap{display:block;padding:0}.stub{box-shadow:none;padding:0;position:static}.cut{margin:14px 0 0;padding:16px 0 0}}
+
+/* --- ESTILOS DE MISUELDO --- */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap');
+:root{--navy:#191C3F;--bg:#F3F4FA;--ink:#1B1D3A;--mut:#6A6E8E;--line:#E2E4F0;--acc:#3B6FE8;--accbg:#E9EFFD;--violet:#7A4FE0;--neg:#C0385A;--grad:linear-gradient(135deg,#3B7BF4,#7A4EE1)}
+body{background:var(--bg)}
+h1,h2,summary,.net b,#mt{font-family:'Montserrat','Public Sans',system-ui,sans-serif}
+[hidden]{display:none!important}
+
+.hero{position:relative;background:radial-gradient(520px 220px at 88% 0,rgba(122,79,224,.38),transparent),radial-gradient(460px 200px at 8% 100%,rgba(59,123,244,.3),transparent),var(--navy);
+  color:#fff;margin:-20px -20px 8px;padding:18px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax)}
+.hero>div:first-of-type{flex:1;min-width:220px}
+.hero-logo{width:132px;height:132px;border-radius:26px;display:block;flex:none}
+.hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hero.noimg h1{position:static;width:auto;height:auto;clip:auto;font-size:2rem;font-weight:800}
+.hero p{color:#C9CCE6;font-size:1rem;max-width:34ch;margin:0}
+.hero select{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+.hero select option{color:#111}
+.hero .lang{border-color:rgba(255,255,255,.25)}
+.hero .lang button{color:#C9CCE6}
+.hero .lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+
+main{min-width:0;counter-reset:s}
+main section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(25,28,63,.04)}
+main section{counter-increment:s}
+main section>h2::before,main section>details>summary::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;margin-right:10px;border-radius:50%;background:var(--grad);color:#fff;font-size:.8rem;font-weight:700}
+main section>h2{margin:0 0 14px;font-size:1.02rem}
+summary{list-style:none;font-size:1.02rem}
+summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";float:right;width:8px;height:8px;margin-top:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:rotate(-135deg)}
+details>summary+*{margin-top:14px}
+
+input,select,textarea{border-radius:12px;padding:11px 12px}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,111,232,.16)}
+#base{font-size:1.3rem;font-weight:700}
+.btn{border-radius:12px;border-color:var(--acc);color:var(--acc);transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.solid{background:var(--grad);border:0;color:#fff}
+.btn.solid:hover{filter:brightness(1.08);background:var(--grad)}
+.brush button{border-radius:999px}
+.hint{line-height:1.45}
+
+.nav{gap:6px}
+.nav .btn{padding:8px 10px}
+.nav #jump{flex:1;min-width:130px}
+#mt{font-size:1.1rem;font-weight:700}
+.cal{gap:5px}
+.c{border-radius:12px;transition:transform .1s,box-shadow .15s}
+.c:hover{box-shadow:0 2px 8px rgba(59,111,232,.18)}
+.c.D,.c.H{background:#EEF0F7;color:var(--mut)}
+.c.P{background:#EFE9FC;border-color:#C9B8F5}
+.c.I{background:#FCE7EC;border-color:#F3B9C6}
+.c.sel{outline:2px solid var(--violet);outline-offset:2px}
+.ded{border-radius:14px;background:#FAFAFE}
+.law-box,.hist-item{border-radius:14px}
+
+.stub{border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(25,28,63,.35),0 1px 0 var(--line)}
+.stub::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--grad)}
+.stub h2{margin-top:6px}
+.meta input{border-bottom-color:var(--line)}
+.meta input:focus{box-shadow:none;border-bottom-color:var(--acc)}
+.net b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.net.bad b{background:none;color:var(--neg)}
+.net b small{-webkit-text-fill-color:var(--mut)}
+.cut{border-top-color:#CFD2E6}
+
+.netbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));transition:transform .25s}
+.netbar.off{transform:translateY(110%)}
+.netbar>div>small{display:block;color:#C9CCE6;font-size:.7rem}
+.netbar b{font-size:1.15rem;font-family:'Montserrat',sans-serif}
+.netbar b small{font-size:.7rem;color:#C9CCE6;margin-left:4px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:bottom .25s}
+.fab-b{border:0;border-radius:999px;background:var(--grad);color:#fff;padding:12px 18px 12px 14px;display:flex;gap:8px;align-items:center;font:inherit;font-weight:700;box-shadow:0 12px 26px -8px rgba(90,70,200,.65);cursor:pointer}
+.fab-b svg{width:22px;height:22px;flex:none}
+.fab-card{width:min(300px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 40px -14px rgba(25,28,63,.4)}
+.fab-card strong{font-family:'Montserrat',sans-serif}
+.fab-card p{margin:6px 0 12px;font-size:.88rem;color:var(--mut)}
+.fab-card .btn{display:block;text-align:center;text-decoration:none}
+.fab-card .btn[aria-disabled=true]{opacity:.6;pointer-events:none}
+.fab-x{float:right;border:0;background:none;font-size:1.3rem;line-height:1;color:var(--mut);cursor:pointer}
+
+@media(min-width:821px){.netbar{display:none}}
+@media(max-width:820px){
+  body{padding-bottom:84px}
+  .stub{position:relative}
+  body.bar-on .fab{bottom:92px}
+  .hero{flex-direction:column;text-align:center;gap:10px}
+  .hero p{margin:0 auto}
+  .hero>div:last-of-type{justify-content:center}
+}
+@media(max-width:560px){.fab-b span{display:none}.fab-b{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.stub::before{display:none}.net b{background:none;color:#2B4FB8;-webkit-text-fill-color:#2B4FB8}.net b small{-webkit-text-fill-color:#6A6E8E}.stub{border-radius:0}}
 </style>
 </head>
 <body>
@@ -403,7 +498,6 @@ function applyLang(){
   $('dl-b').innerHTML=t('sugB').map(s=>`<option value="${s}">`).join('');
   $('dl-d').innerHTML=t('sugD').map(s=>`<option value="${s}">`).join('');
   
-  // Update dynamic texts
   const k=K[cty];
   $('hRN').previousElementSibling.textContent = t('hRN').replace('{nr}',k.nr*100);
   $('hRDF').previousElementSibling.textContent = t('hRDF').replace('{sr}',k.sun*100);
@@ -415,7 +509,7 @@ function applyLang(){
 }
 function renderHist(){
   if(!history.length){$('histList').innerHTML=`<p class="hint">${lang==='es'?'No hay cálculos guardados.':'No saved calculations.'}</p>`;return}
-  $('histList').innerHTML=history.map((h,i)=>`<div class="hist-item"><div><strong>${h.cty} - ${h.period}</strong><br><small>${h.base} (${h.days} días) - ${h.employee||'Sin nombre'}</small></div><div><button type="button" class="load" data-i="${i}">📂</button><button type="button" class="del" data-i="${i}">🗑️</button></div></div>`).join('');
+  $('histList').innerHTML=history.map((h,i)=>`<div class="hist-item"><div><strong>${h.cty} - ${h.period}</strong><br><small>${h.base} (${h.dias} días) - ${h.employee||'Sin nombre'}</small></div><div><button type="button" class="load" data-i="${i}">📂</button><button type="button" class="del" data-i="${i}">🗑️</button></div></div>`).join('');
 }
 function saveHist(){
   const item={cty,base:$('base').value,dias:$('dias').value,period:$('period').value,company:$('company').value,employee:$('employee').value,useCal:$('useCal').checked,startDate:$('startDate').value,t1:$('t1').value,t2:$('t2').value,brk:$('brk').value,wkh:$('wkh').value,incp:$('incp').value,bon:JSON.parse(JSON.stringify(bon)),des:JSON.parse(JSON.stringify(des)),mark:JSON.parse(JSON.stringify(mark))};
@@ -532,14 +626,62 @@ applyLang();
 </script>
 <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/serviceworker.js')
-      .then(registration => {
-        console.log('Service Worker registrado con éxito:', registration.scope);
-      })
-      .catch(error => {
-        console.error('Fallo al registrar el Service Worker:', error);
-      });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/serviceworker.js')
+        .then(registration => {
+          console.log('Service Worker registrado con éxito:', registration.scope);
+        })
+        .catch(error => {
+          console.log('Fallo al registrar el Service Worker:', error);
+        });
+    });
   }
+</script>
+
+<!-- CAPA DE INTERFAZ MISUELDO -->
+<script defer>
+(()=>{
+  // Cuando exista tu Radar financiero, pon aquí su dirección.
+  const RADAR_URL='';
+  const q=s=>document.querySelector(s);
+
+  Object.assign(T.es,{title:'MiSueldo',sub:'Calcula tu sueldo neto y guarda tu desprendible. Gratis, sin registro; tus datos no salen de este dispositivo.',
+    fab:'Radar financiero',fab_t:'Más allá del sueldo',fab_d:'Pronto podrás analizar tus finanzas: gastos, ahorro y deudas frente a tu salario neto.',fab_go:'Abrir Radar financiero',fab_soon:'Próximamente',
+    net_bar:'Neto a pagar',see:'Ver desprendible'});
+  Object.assign(T.en,{title:'MiSueldo',sub:'Calculate your net pay and keep your pay stub. Free, no sign-up; your data stays on this device.',
+    fab:'Financial radar',fab_t:'Beyond your salary',fab_d:'Soon you will be able to analyze your finances: spending, savings and debt against your net pay.',fab_go:'Open Financial radar',fab_soon:'Coming soon',
+    net_bar:'Net pay',see:'See pay stub'});
+  document.title='MiSueldo · Calculadora de salario neto';
+
+  // Logo horizontal al inicio (si la imagen no carga, se muestra el nombre en texto)
+  const hero=q('header');hero.classList.add('hero');
+  const img=new Image();img.src='maskable.png';img.alt='MiSueldo';img.className='hero-logo';
+  img.onerror=()=>{hero.classList.add('noimg');img.remove()};
+  hero.prepend(img);
+
+  // Barra fija con el neto (solo móvil): se oculta cuando el desprendible está a la vista
+  const bar=document.createElement('div');bar.className='netbar no-print';
+  bar.innerHTML='<div><small data-i="net_bar"></small><b id="nb"></b></div><button type="button" class="btn solid" id="nbGo" data-i="see"></button>';
+  document.body.append(bar);
+  const sync=()=>{q('#nb').innerHTML=q('#net').innerHTML};
+  new MutationObserver(sync).observe(q('#net'),{childList:true,subtree:true,characterData:true});
+  q('#nbGo').onclick=()=>q('#stub').scrollIntoView({behavior:'smooth',block:'start'});
+  new IntersectionObserver(([e])=>{bar.classList.toggle('off',e.isIntersecting);document.body.classList.toggle('bar-on',!e.isIntersecting)}).observe(q('#stub'));
+
+  // Botón flotante de sugerencia hacia el futuro Radar financiero
+  const fab=document.createElement('div');fab.className='fab no-print';
+  fab.innerHTML='<div class="fab-card" id="fabCard" hidden><button type="button" class="fab-x" id="fabX" aria-label="×">×</button><strong data-i="fab_t"></strong><p data-i="fab_d"></p><a class="btn solid" id="fabGo" target="_blank" rel="noopener"></a></div>'+
+    '<button type="button" class="fab-b" id="fabBtn" aria-expanded="false" aria-controls="fabCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span data-i="fab"></span></button>';
+  document.body.append(fab);
+  const go=q('#fabGo'),card=q('#fabCard'),btn=q('#fabBtn');
+  const setGo=()=>{if(RADAR_URL){go.href=RADAR_URL;go.removeAttribute('aria-disabled');go.dataset.i='fab_go'}else{go.removeAttribute('href');go.setAttribute('aria-disabled','true');go.dataset.i='fab_soon'}};
+  const toggle=o=>{card.hidden=!o;btn.setAttribute('aria-expanded',o)};
+  btn.onclick=()=>toggle(card.hidden);q('#fabX').onclick=()=>toggle(false);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+  setGo();btn.setAttribute('aria-label',T.es.fab);
+
+  applyLang();sync();
+})();
 </script>
 </body>
 </html>
