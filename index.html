@@ -28,7 +28,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .inl{display:flex;gap:8px;align-items:flex-end}
 .inl>div{flex:1}
-.btn{border:1px solid var(--acc);background:none;color:var(--acc);padding:9px 12px;border-radius:8px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.btn{border:1px solid var(--acc);background:none;color:var(--acc);padding:9px 12px;border-radius:8px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;white-space:nowrap;text-align:center;text-decoration:none;}
 .btn:hover{background:var(--accbg)}
 .btn.solid{background:var(--acc);color:#fff}
 .btn.solid:hover{background:#0A5640}
@@ -98,14 +98,16 @@ body{background:var(--bg)}
 h1,h2,summary,.net b,#mt{font-family:'Montserrat','Public Sans',system-ui,sans-serif}
 [hidden]{display:none!important}
 
+/* Hero adaptado para imagen horizontal borde a borde */
 .hero{position:relative;background:radial-gradient(520px 220px at 88% 0,rgba(122,79,224,.38),transparent),radial-gradient(460px 200px at 8% 100%,rgba(59,123,244,.3),transparent),var(--navy);
-  color:#fff;margin:-20px -20px 8px;padding:18px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  color:#fff;margin:-20px -20px 8px;display:flex;flex-direction:column;align-items:stretch;
   box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax)}
-.hero>div:first-of-type{flex:1;min-width:220px}
-.hero-logo{width:132px;height:132px;border-radius:26px;display:block;flex:none}
+.hero-logo-h{width:100%;height:auto;display:block;object-fit:cover;}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:16px 20px;flex-wrap:wrap}
+.hero>div.hero-row:first-of-type{flex:1;min-width:220px}
 .hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.hero.noimg h1{position:static;width:auto;height:auto;clip:auto;font-size:2rem;font-weight:800}
-.hero p{color:#C9CCE6;font-size:1rem;max-width:34ch;margin:0}
+.hero.noimg h1{position:static;width:auto;height:auto;clip:auto;font-size:2rem;font-weight:800;margin:0;}
+.hero p{color:#C9CCE6;font-size:1rem;max-width:45ch;margin:4px 0 0;}
 .hero select{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
 .hero select option{color:#111}
 .hero .lang{border-color:rgba(255,255,255,.25)}
@@ -172,14 +174,27 @@ input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4
 .fab-card .btn[aria-disabled=true]{opacity:.6;pointer-events:none}
 .fab-x{float:right;border:0;background:none;font-size:1.3rem;line-height:1;color:var(--mut);cursor:pointer}
 
+/* Modal Vigía */
+.modal{position:fixed;inset:0;background:rgba(25,28,63,.75);backdrop-filter:blur(4px);z-index:100;display:grid;place-items:center;padding:20px}
+.modal-content{background:#fff;border-radius:20px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 24px 48px rgba(0,0,0,.4);position:relative;animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-img{width:100%;height:auto;display:block;max-height:45vh;object-fit:cover;background:var(--bg)}
+.modal-body{padding:24px;text-align:center}
+.modal-body h3{margin:0 0 10px;font-size:1.3rem;color:var(--navy);font-family:'Montserrat',sans-serif}
+.modal-body p{margin:0 0 20px;font-size:.95rem;color:var(--mut);line-height:1.5}
+.modal-actions{display:flex;gap:12px;justify-content:center}
+.modal-actions .btn{flex:1}
+.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.8);border:0;font-size:1.4rem;line-height:1;cursor:pointer;display:grid;place-items:center;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.15);transition:background .2s}
+.modal-close:hover{background:#fff}
+
 @media(min-width:821px){.netbar{display:none}}
 @media(max-width:820px){
   body{padding-bottom:84px}
   .stub{position:relative}
   body.bar-on .fab{bottom:92px}
-  .hero{flex-direction:column;text-align:center;gap:10px}
+  .hero-row{flex-direction:column;text-align:center;gap:12px}
   .hero p{margin:0 auto}
-  .hero>div:last-of-type{justify-content:center}
+  .hero-row>div:last-of-type{justify-content:center}
 }
 @media(max-width:560px){.fab-b span{display:none}.fab-b{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -189,11 +204,13 @@ input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4
 <body>
 <div class="wrap">
 <header class="no-print">
-  <div><h1 data-i="title"></h1><p data-i="sub"></p></div>
-  <div style="display:flex;gap:8px"><select id="country" aria-label="País" style="width:auto"></select>
-  <div class="lang" role="group" aria-label="Language">
-    <button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button>
-  </div></div>
+  <div class="hero-row">
+    <div><h1 data-i="title"></h1><p data-i="sub"></p></div>
+    <div style="display:flex;gap:8px"><select id="country" aria-label="País" style="width:auto"></select>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button>
+    </div></div>
+  </div>
 </header>
 
 <main class="no-print">
@@ -315,6 +332,22 @@ input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4
 </aside>
 
 <footer class="no-print" data-i="foot"></footer>
+</div>
+
+<!-- MODAL DE ADVERTENCIA PARA VIGÍA -->
+<div id="vigiaPrompt" class="modal no-print" hidden>
+  <div class="modal-content">
+    <button type="button" class="modal-close" id="vigiaClose" aria-label="Cerrar">×</button>
+    <img src="inicio-1.png" alt="Cuestionario de estabilidad" class="modal-img">
+    <div class="modal-body">
+      <h3 data-i="vigia_t"></h3>
+      <p data-i="vigia_d"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="vigiaCancel" data-i="vigia_cancel"></button>
+        <a href="vigia.html" class="btn solid" data-i="vigia_go"></a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -641,25 +674,27 @@ applyLang();
 <!-- CAPA DE INTERFAZ MISUELDO -->
 <script defer>
 (()=>{
-  // Cuando exista tu Radar financiero, pon aquí su dirección.
-  const RADAR_URL='';
   const q=s=>document.querySelector(s);
 
   Object.assign(T.es,{title:'MiSueldo',sub:'Calcula tu sueldo neto y guarda tu desprendible. Gratis, sin registro; tus datos no salen de este dispositivo.',
-    fab:'Radar financiero',fab_t:'Más allá del sueldo',fab_d:'Pronto podrás analizar tus finanzas: gastos, ahorro y deudas frente a tu salario neto.',fab_go:'Abrir Radar financiero',fab_soon:'Próximamente',
+    fab:'Vigía',fab_t:'Vigía: Resistencia Financiera',fab_d:'Antes de entrar a Vigía, te invitamos a evaluar tu estabilidad financiera mediante un cuestionario rápido. ¿Podrás afrontar un imprevisto?',fab_go:'Hacer el cuestionario',fab_cancel:'Cancelar',
     net_bar:'Neto a pagar',see:'Ver desprendible'});
   Object.assign(T.en,{title:'MiSueldo',sub:'Calculate your net pay and keep your pay stub. Free, no sign-up; your data stays on this device.',
-    fab:'Financial radar',fab_t:'Beyond your salary',fab_d:'Soon you will be able to analyze your finances: spending, savings and debt against your net pay.',fab_go:'Open Financial radar',fab_soon:'Coming soon',
+    fab:'Vigía',fab_t:'Vigía: Financial Resilience',fab_d:'Before entering Vigía, we invite you to evaluate your financial stability through a quick questionnaire. Could you face an unexpected event?',fab_go:'Take the questionnaire',fab_cancel:'Cancel',
     net_bar:'Net pay',see:'See pay stub'});
+  
+  Object.assign(T.es, {vigia_t:'Vigía: Resistencia Financiera', vigia_d:'Antes de entrar a Vigía, te invitamos a evaluar tu estabilidad financiera mediante un cuestionario rápido. ¿Podrás afrontar un imprevisto?', vigia_go:'Ir al cuestionario', vigia_cancel:'Cancelar'});
+  Object.assign(T.en, {vigia_t:'Vigía: Financial Resilience', vigia_d:'Before entering Vigía, we invite you to evaluate your financial stability through a quick questionnaire. Could you face an unexpected event?', vigia_go:'Go to questionnaire', vigia_cancel:'Cancel'});
+
   document.title='MiSueldo · Calculadora de salario neto';
 
-  // Logo horizontal al inicio (si la imagen no carga, se muestra el nombre en texto)
+  // Logo horizontal borde a borde (inicio.png)
   const hero=q('header');hero.classList.add('hero');
-  const img=new Image();img.src='maskable.png';img.alt='MiSueldo';img.className='hero-logo';
+  const img=new Image();img.src='inicio.png';img.alt='MiSueldo';img.className='hero-logo-h';
   img.onerror=()=>{hero.classList.add('noimg');img.remove()};
   hero.prepend(img);
 
-  // Barra fija con el neto (solo móvil): se oculta cuando el desprendible está a la vista
+  // Barra fija con el neto
   const bar=document.createElement('div');bar.className='netbar no-print';
   bar.innerHTML='<div><small data-i="net_bar"></small><b id="nb"></b></div><button type="button" class="btn solid" id="nbGo" data-i="see"></button>';
   document.body.append(bar);
@@ -668,18 +703,21 @@ applyLang();
   q('#nbGo').onclick=()=>q('#stub').scrollIntoView({behavior:'smooth',block:'start'});
   new IntersectionObserver(([e])=>{bar.classList.toggle('off',e.isIntersecting);document.body.classList.toggle('bar-on',!e.isIntersecting)}).observe(q('#stub'));
 
-  // Botón flotante de sugerencia hacia el futuro Radar financiero
+  // Botón flotante hacia Vigía
   const fab=document.createElement('div');fab.className='fab no-print';
-  fab.innerHTML='<div class="fab-card" id="fabCard" hidden><button type="button" class="fab-x" id="fabX" aria-label="×">×</button><strong data-i="fab_t"></strong><p data-i="fab_d"></p><a class="btn solid" id="fabGo" target="_blank" rel="noopener"></a></div>'+
-    '<button type="button" class="fab-b" id="fabBtn" aria-expanded="false" aria-controls="fabCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span data-i="fab"></span></button>';
+  fab.innerHTML='<button type="button" class="fab-b" id="fabBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span data-i="fab"></span></button>';
   document.body.append(fab);
-  const go=q('#fabGo'),card=q('#fabCard'),btn=q('#fabBtn');
-  const setGo=()=>{if(RADAR_URL){go.href=RADAR_URL;go.removeAttribute('aria-disabled');go.dataset.i='fab_go'}else{go.removeAttribute('href');go.setAttribute('aria-disabled','true');go.dataset.i='fab_soon'}};
-  const toggle=o=>{card.hidden=!o;btn.setAttribute('aria-expanded',o)};
-  btn.onclick=()=>toggle(card.hidden);q('#fabX').onclick=()=>toggle(false);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
-  setGo();btn.setAttribute('aria-label',T.es.fab);
+  
+  const btn=q('#fabBtn');
+  const modal=q('#vigiaPrompt');
+  
+  // Abrir modal en lugar de ir directo
+  btn.onclick=()=>{modal.hidden=false};
+  q('#vigiaClose').onclick=()=>{modal.hidden=true};
+  q('#vigiaCancel').onclick=()=>{modal.hidden=true};
+  modal.onclick=(e)=>{if(e.target===modal)modal.hidden=true};
 
+  btn.setAttribute('aria-label', T.es.fab);
   applyLang();sync();
 })();
 </script>

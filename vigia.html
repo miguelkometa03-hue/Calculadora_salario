@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#191C3F">
+<title>Vigía · Prueba de resistencia financiera</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#191C3F;--bg:#F3F4FA;--ink:#1B1D3A;--mut:#6A6E8E;--line:#E2E4F0;--acc:#3B6FE8;--accbg:#E9EFFD;--violet:#7A4FE0;--ok:#2E9F6B;--warn:#D9962B;--bad:#C0385A;--grad:linear-gradient(135deg,#3B7BF4,#7A4EE1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Public Sans',system-ui,sans-serif}
+h1,h2,h3,.big{font-family:'Montserrat',system-ui,sans-serif}
+.hero{background:radial-gradient(500px 200px at 90% 0,rgba(122,79,224,.4),transparent),var(--navy);color:#fff;padding:22px 20px}
+.hero>div{max-width:760px;margin:auto;display:flex;gap:14px;align-items:center}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--grad);display:grid;place-items:center;flex:none}
+.logo svg{width:30px;height:30px}
+.hero h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0;color:#C9CCE6;font-size:.92rem}
+main{max-width:760px;margin:auto;padding:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(25,28,63,.04)}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--grad);transition:width .3s}
+h2{margin:0 0 4px;font-size:1.25rem}
+.lead{color:var(--mut);margin:0 0 16px;font-size:.92rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
+.h{display:block;font-weight:400;color:var(--mut);font-size:.8rem}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:inherit}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,111,232,.16)}
+.fm{font-size:.8rem;color:var(--acc);min-height:1.2em}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.chk input{width:auto;margin-top:5px}
+.roles{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.role{border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+.role b{display:block}.role small{color:var(--mut)}
+.role[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px}
+.btn{border:1px solid var(--acc);background:#fff;color:var(--acc);padding:11px 18px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.btn.s{background:var(--grad);border:0;color:#fff}
+.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:10px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:.85rem;white-space:nowrap;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.score{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.big{font-size:3.2rem;font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rad{display:block;margin:auto;max-width:360px;width:100%}
+.ax{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;font-size:.85rem;margin:6px 0}
+.ax i{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.ax i b{display:block;height:100%}
+.sc{border-left:5px solid var(--ok);padding:4px 0 4px 14px;margin:14px 0}
+.sc.w{border-color:var(--warn)}.sc.b{border-color:var(--bad)}
+.sc h3{margin:0;font-size:.98rem}.sc p{margin:2px 0;font-size:.9rem}.sc .l{color:var(--mut);font-size:.84rem}
+.note{font-size:.78rem;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.roles{grid-template-columns:1fr}.ax{grid-template-columns:90px 1fr 32px}}
+@media print{.hero,.nav,.acts,.tabs,.no-print{display:none!important}body{background:#fff}.card{border:0;box-shadow:none}.big{-webkit-text-fill-color:#2B4FB8}}
+</style>
+</head>
+<body>
+<header class="hero"><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+<div><h1>Vigía</h1><p>Prueba de resistencia financiera: de 1 mes a 20 años</p></div></div></header>
+<main id="app"></main>
+<script>
+const $=id=>document.getElementById(id),app=$('app');
+const ROLES=[['emp','Empleado','Ingreso de nómina'],['ind','Independiente','Clientes o contratos'],['bus','Empresario','Negocio propio']];
+const TGT={emp:6,ind:9,bus:12};
+const HZ=[[0,'Hoy'],[1,'1 mes'],[6,'6 meses'],[12,'1 año'],[36,'3 años'],[60,'5 años'],[120,'10 años'],[240,'20 años']];
+// [id, etiqueta, tipo(m dinero,p %,c casilla,s lista), ayuda, opcional/opciones]
+const G=[
+['Ingresos y gastos','Empieza por lo que entra y sale cada mes.',[
+ ['ing','Ingreso mensual neto','m','Lo que te llega después de descuentos. Si eres empresario, lo que te pagas.'],
+ ['pas','Ingresos que no dependen de tu trabajo','m','Dividendos, intereses, regalías. Los arriendos de inmuebles van más adelante.'],
+ ['fue','¿Qué parte de tu ingreso viene de una sola fuente?','p','Tu empleador o tu cliente principal, en porcentaje.'],
+ ['gas','Gastos mensuales de tu vida, sin cuotas de deudas','m',''],
+ ['ess','De esos, ¿cuánto es esencial?','m','Vivienda, comida, servicios, salud, transporte. Si lo dejas vacío asumimos 75%.']]],
+['Colchón e inversiones','Qué tienes disponible si algo falla.',[
+ ['efe','Dinero disponible hoy','m','Cuentas, efectivo y fondo de emergencia.'],
+ ['mer','Inversiones que podrías vender en días','m','Acciones, fondos, CDT, cripto. En una crisis cuentan al 85%.'],
+ ['fsa','Fondo separado solo para salud','m','Opcional.']]],
+['Deudas','Las deudas caras pesan más que las baratas.',[
+ ['deu','Saldo de deudas de consumo','m','Tarjetas, libranzas, créditos personales, vehículo.'],
+ ['cuo','Cuota mensual de esas deudas','m',''],
+ ['tde','Tasa anual de la más cara','p','Está en tu extracto o contrato.']]],
+['Bienes raíces','Casas, apartamentos, lotes y locales. Deja en 0 si no tienes.',[
+ ['inm','Valor de tus inmuebles','m','Precio al que podrías venderlos hoy.'],
+ ['hip','Saldo de créditos hipotecarios','m',''],
+ ['cuoH','Cuota mensual hipotecaria','m',''],
+ ['tHi','Tasa anual hipotecaria','p',''],
+ ['arr','Arriendo que recibes al mes','m',''],
+ ['ten','Costos mensuales de tenerlos','m','Predial, administración, mantenimiento y seguros, prorrateados al mes.']]],
+['Salud y familia','Lo que protege a los tuyos si tú faltas o te enfermas.',[
+ ['dep','Personas que dependen de tu ingreso','n','Hijos, padres, pareja.'],
+ ['seg','Tu cobertura de salud','s','',['Sin seguro','Solo el obligatorio','Con complementario']],
+ ['scost','Si tuvieras un problema grave de salud, ¿cuánto pagarías de tu bolsillo?','m','Tratamientos, medicinas, copagos, no cubiertos.'],
+ ['sv','Valor de tu seguro de vida','m','Opcional.'],
+ ['test','Tengo testamento o beneficiarios definidos','c'],
+ ['docs','Alguien de confianza sabe dónde están mis documentos y accesos','c']]],
+['Tu negocio','Solo si vendes o facturas por tu cuenta.',[
+ ['ven','Ventas mensuales promedio','m',''],
+ ['cfj','Costos fijos mensuales del negocio','m','Arriendo, nómina, servicios, cuotas.'],
+ ['caj','Caja disponible del negocio','m',''],
+ ['cli','Porcentaje de ventas de tu mayor cliente','p',''],
+ ['vneg','Valor estimado del negocio','m','Opcional. Cuenta como patrimonio poco líquido.']],['ind','bus']],
+['Oportunidades','Qué tan rápido podrías actuar.',[
+ ['opo','Monto de una oportunidad que no dejarías pasar','m','Un negocio, un inmueble, un estudio. Si lo dejas vacío usamos 10 veces tu ingreso.'],
+ ['mon','Moneda','s','',['COP','MXN','ARS','CLP','PEN','USD']]]]
+];
+let A={role:'emp',mon:0},step=0,hz=0,last=null;
+try{A=Object.assign(A,JSON.parse(localStorage.getItem('vigia-v1')||'{}'))}catch(e){}
+const q=new URLSearchParams(location.search);if(q.get('neto')&&!A.ing)A.ing=q.get('neto');
+const CUR=()=>['COP','MXN','ARS','CLP','PEN','USD'][+A.mon||0];
+const money=n=>new Intl.NumberFormat('es',{style:'currency',currency:CUR(),currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(Math.round(n));
+const mo=x=>!isFinite(x)?'sin límite':x>=24?(x/12).toFixed(1).replace('.',',')+' años':x.toFixed(1).replace('.',',')+' meses';
+const g=id=>+A[id]||0,save=()=>{try{localStorage.setItem('vigia-v1',JSON.stringify(A))}catch(e){}};
+const cl=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+const groups=()=>G.filter(x=>!x[3]||x[3].includes(A.role));
+
+function head(){const n=groups().length+1;return `<div class="bar"><i style="width:${(step/n)*100}%"></i></div>`}
+function render(){
+  const gs=groups();
+  if(step===0){app.innerHTML=`<div class="card">${head()}<h2>¿Quién eres hoy?</h2><p class="lead">Vigía ajusta las preguntas y los objetivos a tu situación. Tus respuestas se quedan en este dispositivo y todas son opcionales.</p>
+  <div class="roles">${ROLES.map(r=>`<button type="button" class="role" data-r="${r[0]}" aria-pressed="${A.role===r[0]}"><b>${r[1]}</b><small>${r[2]}</small></button>`).join('')}</div>
+  <div class="nav"><span></span><button class="btn s" id="nx">Empezar</button></div></div>`;return}
+  if(step>gs.length){result();return}
+  const[t,l,qs]=gs[step-1];
+  app.innerHTML=`<div class="card">${head()}<h2>${t}</h2><p class="lead">${l}</p>`+qs.map(([id,lb,ty,h,op])=>{
+    const v=A[id]??'',hh=h?`<span class="h">${h}</span>`:'';
+    if(ty==='c')return `<label class="chk"><input type="checkbox" data-id="${id}"${A[id]?' checked':''}><span>${lb}</span></label>`;
+    if(ty==='s')return `<label for="${id}">${lb}${hh}</label><select id="${id}" data-id="${id}">${op.map((o,i)=>`<option value="${i}"${+v===i?' selected':''}>${o}</option>`).join('')}</select>`;
+    return `<label for="${id}">${lb}${hh}</label><input id="${id}" data-id="${id}" type="number" inputmode="decimal" min="0" value="${v}" placeholder="${ty==='p'?'0 a 100':'0'}">${ty==='m'?`<div class="fm" id="f_${id}">${v?money(v):''}</div>`:''}`}).join('')+
+  `<div class="nav"><button class="btn" id="bk">Atrás</button><button class="btn s" id="nx">${step===gs.length?'Ver mi radar':'Siguiente'}</button></div></div>`;
+}
+app.addEventListener('click',e=>{
+  const r=e.target.closest('[data-r]');if(r){A.role=r.dataset.r;save();render()}
+  if(e.target.id==='nx'){step++;render();scrollTo(0,0)}
+  if(e.target.id==='bk'){step--;render();scrollTo(0,0)}
+  const h=e.target.closest('[data-h]');if(h){hz=+h.dataset.h;result()}
+  if(e.target.id==='edit'){step=1;render()}
+  if(e.target.id==='rst'&&confirm('¿Borrar todas tus respuestas de este dispositivo?')){A={role:'emp',mon:0};save();step=0;render()}
+  if(e.target.id==='svr')saveReading();
+  if(e.target.id==='prt')print();
+});
+app.addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;
+  A[id]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;save();
+  const f=$('f_'+id);if(f)f.textContent=A[id]?money(A[id]):''});
+
+// Proyección mensual en dinero de hoy: cada país tiene inflación distinta, por eso se usa una tasa real simple.
+function proj(n){
+  const INF=.05,rm=.04/12,rv=.015/12,rd=Math.max(0,g('tde')-INF*100)/1200,rh=Math.max(0,g('tHi')-INF*100)/1200;
+  let L=g('efe')+g('fsa'),M=g('mer'),V=g('inm'),H=g('hip'),D=g('deu');
+  const gas=g('gas'),ess=g('ess')||.75*gas,pas=g('pas')+g('arr'),tgt=6*ess;
+  for(let i=0;i<n;i++){
+    const cD=D>0?Math.min(g('cuo'),D*(1+rd)):0,cH=H>0?Math.min(g('cuoH'),H*(1+rh)):0;
+    D=Math.max(0,D*(1+rd)-cD);H=Math.max(0,H*(1+rh)-cH);
+    let s=g('ing')+pas-gas-cD-cH-g('ten');
+    if(s>=0){const a=Math.max(0,Math.min(s,tgt-L));L+=a;M+=s-a}else{const t=Math.min(L,-s);L-=t;M=Math.max(0,M+(-s-t)*-1)}
+    M*=1+rm;V*=1+rv}
+  return{L,M,V,H,D,n}}
+function met(S){
+  const gas=g('gas'),ess=g('ess')||.75*gas,pas=g('pas')+g('arr'),cD=S.D>0?g('cuo'):0,cH=S.H>0?g('cuoH'):0,ten=g('ten');
+  const burn=Math.max(0,gas+cD+cH+ten-pas),liq=S.L+.85*S.M,ing=g('ing');
+  return{gas,ess,pas,cD,cH,ten,burn,liq,ing,cash:S.L,tot:g('ing')+pas,fix:cD+cH+ten,eq:Math.max(0,S.V-S.H),T:TGT[A.role]}}
+function axes(S){
+  const m=met(S),o=[],ad=(k,l,v)=>o.push([k,l,Math.round(cl(v))]);
+  if(m.gas>0)ad('aut','Autonomía',m.burn>0?m.liq/m.burn/m.T*100:100);
+  const lossMo=A.role==='emp'?.34:1,need=g('scost')+3*m.ing*lossMo,pay=m.liq+g('fsa')*0;
+  if(m.ing>0||g('scost')>0)ad('sal','Salud',(need>0?pay/need*75:100)-(+A.seg===0?15:0));
+  if(m.gas>0){const free=Math.max(0,m.liq-6*m.ess),tg=g('opo')||10*m.ing;ad('opo','Oportunidad',tg>0?free/tg*100:100)}
+  if(m.ing>0){const dti=m.fix/(m.tot||1)*100;ad('deu','Deuda',100-cl((dti-10)*2.5)-(g('tde')>30?15:0))}
+  if(m.gas>0)ad('ind','Independencia',m.pas/(m.gas+m.fix)*100);
+  const pat=S.L+S.M+m.eq+g('vneg');
+  if(pat>0){const mx=Math.max(S.L,S.M,m.eq,g('vneg'))/pat;ad('div','Diversificación',100-cl((mx-.4)/.6*100))}
+  if(A.fue!==undefined&&A.fue!=='')ad('ing','Ingreso',100-g('fue')*.8);
+  ad('pro','Protección',(+A.seg?30:0)+(g('dep')===0||g('sv')>0?25:0)+(A.test?25:0)+(A.docs?20:0));
+  if(S.V>0){const ltv=S.H/S.V,cob=m.cH+m.ten>0?g('arr')/(m.cH+m.ten):1;ad('inm','Inmuebles',(100-cl((ltv-.3)/.5*100)+cl(cob*100))/2)}
+  if(A.role!=='emp'&&g('ven')>0){const b=Math.max(0,g('cfj')-g('ven')*(1-g('cli')/100));ad('neg','Negocio',b>0?g('caj')/b/6*100:100)}
+  return o}
+function scen(S){
+  const m=met(S),o=[],ad=(t,r,sev,l)=>o.push({t,r,sev,l});
+  const m1=m.burn>0?m.cash/m.burn:Infinity,m2=m.burn>0?m.liq/m.burn:Infinity,m3=m.burn>0?(m.liq+.8*m.eq)/m.burn:Infinity;
+  if(m.gas>0)ad('Si hoy dejas de recibir ingresos del trabajo',`Con tu efectivo aguantas ${mo(m1)} sin cambiar tu nivel de vida; con tus inversiones, ${mo(m2)}; y ${mo(m3)} si además vendes inmuebles (venderlos tarda meses y cuesta).`,m2<3?2:m2<m.T?1:0,
+    m2<m.T?`Para tu meta de ${m.T} meses te faltan ${money(m.T*m.burn-m.liq)} de colchón.`:`Ya superas tu meta de ${m.T} meses.`);
+  const lm=A.role==='emp'?.34:1,need=g('scost')+3*m.ing*lm,ratio=need>0?m.liq/need:2;
+  if(m.ing>0||g('scost')>0)ad('Si te enfermas y necesitas pagar tu salud',`Necesitarías cerca de ${money(need)} entre gastos médicos e ingreso perdido durante 3 meses. Tienes ${money(m.liq)} disponibles: cubres ${Math.round(Math.min(ratio,9.99)*100)}%.`,ratio<.6?2:ratio<1?1:0,
+    +A.seg===0?'Sin cobertura de salud, un solo evento puede consumir años de ahorro. Es la protección con mejor relación costo-beneficio.':ratio<1?`Te faltan ${money(need-m.liq)} para cubrirlo sin vender inversiones a mal precio.`:'Tu colchón alcanza para este evento.');
+  const loss=.4*S.M+.15*S.V,pat=S.L+S.M+S.V-S.H,fam=m.tot>=m.gas+m.fix;
+  if(S.M+S.V>0)ad('Si caen tus inversiones pero tu trabajo sigue',`Perderías ${money(loss)} de valor (${pat>0?Math.round(loss/pat*100):0}% de tu patrimonio). ${fam?'Tu ingreso cubre los gastos sin vender nada: tu familia no sufre en el día a día.':'Hoy tus ingresos no cubren tus gastos y cuotas, así que dependerías de vender activos con pérdida: sí afectaría a tu familia.'}`,!fam?2:loss/(pat||1)>.3?1:0,
+    fam?'Lo importante es no vender en la caída: tu flujo te lo permite.':`Cierra el déficit de ${money(m.gas+m.fix-m.tot)} al mes antes de depender de inversiones.`);
+  const free=Math.max(0,m.liq-6*m.ess),tg=g('opo')||10*m.ing;
+  if(tg>0)ad('Si aparece una oportunidad y necesitas capital',`Podrías aportar ${money(free)} sin tocar tus 6 meses de gastos esenciales: ${Math.round(Math.min(free/tg,9.99)*100)}% de una oportunidad de ${money(tg)}.`,free/tg<.3?2:free/tg<.8?1:0,
+    free<tg?`Faltarían ${money(tg-free)}: piensa en socios o crédito productivo, nunca en deuda de consumo.`:'Puedes actuar sin comprometer tu seguridad.');
+  if(g('dep')>0){const mf=m.gas>0?(m.liq+g('sv'))/m.gas:Infinity;ad('Si tú faltas y tu familia depende de ti',`Tu familia podría mantener su nivel de vida ${mo(mf)} con tus ahorros y tu seguro de vida.`,mf<12?2:mf<24?1:0,mf<24?'Un seguro de vida temporal suele ser el modo más barato de cubrir la diferencia.':'Tu familia tendría margen para reorganizarse.')}
+  if(A.role!=='emp'&&g('ven')>0){const nv=g('ven')*(1-g('cli')/100),bn=g('cfj')-nv,r=bn>0?g('caj')/bn:Infinity;ad('Si pierdes a tu mayor cliente',`Tus ventas bajarían a ${money(nv)} al mes frente a costos fijos de ${money(g('cfj'))}. La caja del negocio dura ${mo(r)}.`,r<3?2:r<6?1:0,r<6?`Con ${money(6*bn-g('caj'))} más en caja o menos costos fijos tendrías 6 meses.`:'Tu negocio resiste esa pérdida.')}
+  if(S.V>0){const f=m.cH+m.ten,r=f>0?S.L/f:Infinity,ltv=S.H/S.V;ad('Si tus inmuebles quedan sin arrendar',`Sus costos fijos son ${money(f)} al mes y tu efectivo los cubre ${mo(r)}. Tu deuda es ${Math.round(ltv*100)}% del valor.`,r<3||ltv>.7?2:r<6||ltv>.5?1:0,ltv>.5?'Una deuda alta sobre el inmueble te deja poco margen si el precio baja.':'Mantén un fondo propio para vacancias y reparaciones.')}
+  return o}
+function radar(now,hzv){
+  const n=hzv.length,R=105,C=170,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+Math.cos(a)*R*v/100,C+Math.sin(a)*R*v/100]};
+  const poly=(arr,f)=>arr.map((a,i)=>pt(i,a[2]).map(x=>x.toFixed(1)).join(',')).join(' ');
+  let s=`<svg class="rad" viewBox="0 0 340 340" role="img" aria-label="Radar de resistencia financiera"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B7BF4"/><stop offset="1" stop-color="#7A4EE1"/></linearGradient></defs>`;
+  [25,50,75,100].forEach(v=>s+=`<polygon points="${hzv.map((_,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="#E2E4F0"/>`);
+  hzv.forEach((a,i)=>{const[x,y]=pt(i,100),[lx,ly]=pt(i,122);s+=`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="#E2E4F0"/><text x="${lx}" y="${ly}" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="#6A6E8E">${a[1]}</text>`});
+  if(hz>0)s+=`<polygon points="${poly(now)}" fill="none" stroke="#6A6E8E" stroke-dasharray="4 3"/>`;
+  return s+`<polygon points="${poly(hzv)}" fill="url(#gr)" fill-opacity=".28" stroke="#5B63EA" stroke-width="2"/></svg>`}
+function result(){
+  const S0=proj(0),S=proj(HZ[hz][0]),now=axes(S0),a=axes(S),avg=x=>x.length?Math.round(x.reduce((s,v)=>s+v[2],0)/x.length):0,o=avg(a);
+  const lab=o<40?'Frágil':o<65?'En construcción':o<85?'Sólida':'Muy sólida',col=v=>v<40?'var(--bad)':v<65?'var(--warn)':'var(--ok)';
+  const sc=scen(S).sort((x,y)=>y.sev-x.sev),H=readH(),prev=H[H.length-1];last={o:avg(now),ax:Object.fromEntries(now.map(v=>[v[0],v[2]]))};
+  app.innerHTML=`<div class="card">${head()}<div class="score"><div class="big">${o}</div><div><h2>${lab}</h2><p class="lead" style="margin:0">${HZ[hz][1]==='Hoy'?'Tu resistencia hoy':'Tu resistencia en '+HZ[hz][1]+' si mantienes tus hábitos actuales'}${prev?`. Última lectura (${prev.d}): ${prev.o}`:''}</p></div></div>
+  <div class="tabs" role="group" aria-label="Horizonte">${HZ.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hz}">${h[1]}</button>`).join('')}</div>
+  ${a.length?radar(now,a):'<p class="lead">Completa algunas respuestas para ver tu radar.</p>'}
+  <div>${a.map(v=>`<div class="ax"><span>${v[1]}</span><i><b style="width:${v[2]}%;background:${col(v[2])}"></b></i><span>${v[2]}</span></div>`).join('')}</div>
+  <p class="note">Línea punteada: hoy. Área de color: ${HZ[hz][1].toLowerCase()}. La proyección usa dinero de hoy, rendimiento real de 4% anual en inversiones y 1,5% en inmuebles, y supone que tus ingresos y gastos no cambian.</p></div>
+  <div class="card"><h2>Pruebas de estrés · ${HZ[hz][1]}</h2><p class="lead">Qué pasaría con tu situación proyectada si algo sale mal. Cada una trae una palanca para mejorarla.</p>
+  ${sc.map(x=>`<div class="sc ${['','w','b'][x.sev]}"><h3>${x.t}</h3><p>${x.r}</p><p class="l">${x.l}</p></div>`).join('')||'<p class="lead">Aún faltan datos para simular escenarios.</p>'}</div>
+  <div class="card no-print"><div class="acts"><button class="btn s" id="svr">Guardar esta lectura</button><button class="btn" id="edit">Editar respuestas</button><button class="btn" id="prt">Imprimir</button><button class="btn" id="rst">Borrar todo</button></div>
+  <p class="note" style="margin-top:12px">Vigía es una herramienta de planificación y no reemplaza a un asesor financiero, legal o de salud. No recomienda productos ni entidades. Repite la lectura cada 3 o 6 meses para ver tu avance.</p></div>`}
+const readH=()=>{try{return JSON.parse(localStorage.getItem('vigia-h')||'[]')}catch(e){return[]}};
+function saveReading(){const H=readH();H.push({d:new Date().toISOString().slice(0,10),o:last.o,ax:last.ax});try{localStorage.setItem('vigia-h',JSON.stringify(H.slice(-12)))}catch(e){}const b=$('svr');b.textContent='Guardado';setTimeout(()=>b.textContent='Guardar esta lectura',1500)}
+render();
+</script>
+</body>
+</html>
