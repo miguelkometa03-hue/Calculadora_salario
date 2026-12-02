@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#191C3F">
-<title>Vigía · Prueba de resistencia financiera</title>
+<title>Vigía</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#191C3F;--bg:#F3F4FA;--ink:#1B1D3A;--mut:#6A6E8E;--line:#E2E4F0;--acc:#3B6FE8;--accbg:#E9EFFD;--violet:#7A4FE0;--ok:#2E9F6B;--warn:#D9962B;--bad:#C0385A;--grad:linear-gradient(135deg,#3B7BF4,#7A4EE1)}
+:root{--navy:#191C3F;--bg:#F3F4FA;--ink:#1B1D3A;--mut:#6A6E8E;--line:#E2E4F0;--acc:#3B6FE8;--accbg:#E9EFFD;--ok:#2E9F6B;--warn:#D9962B;--bad:#C0385A;--grad:linear-gradient(135deg,#3B7BF4,#7A4EE1)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Public Sans',system-ui,sans-serif}
 h1,h2,h3,.big{font-family:'Montserrat',system-ui,sans-serif}
@@ -17,6 +17,10 @@ h1,h2,h3,.big{font-family:'Montserrat',system-ui,sans-serif}
 .logo svg{width:30px;height:30px}
 .hero h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
 .hero p{margin:0;color:#C9CCE6;font-size:.92rem}
+.hero .t{flex:1}
+.lg{display:flex;border:1px solid rgba(255,255,255,.3);border-radius:9px;overflow:hidden}
+.lg button{border:0;background:none;color:#C9CCE6;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.lg button[aria-pressed=true]{background:#fff;color:var(--navy)}
 main{max-width:760px;margin:auto;padding:20px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(25,28,63,.04)}
 .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:16px}
@@ -25,8 +29,9 @@ h2{margin:0 0 4px;font-size:1.25rem}
 .lead{color:var(--mut);margin:0 0 16px;font-size:.92rem}
 label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
 .h{display:block;font-weight:400;color:var(--mut);font-size:.8rem}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:inherit}
-input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,111,232,.16)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:inherit}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,111,232,.16)}
 .fm{font-size:.8rem;color:var(--acc);min-height:1.2em}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.chk input{width:auto;margin-top:5px}
 .roles{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
@@ -36,7 +41,6 @@ input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4
 .nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px}
 .btn{border:1px solid var(--acc);background:#fff;color:var(--acc);padding:11px 18px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
 .btn.s{background:var(--grad);border:0;color:#fff}
-.btn:disabled{opacity:.4}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:10px 0}
 .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:.85rem;white-space:nowrap;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -49,100 +53,109 @@ input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4
 .sc.w{border-color:var(--warn)}.sc.b{border-color:var(--bad)}
 .sc h3{margin:0;font-size:.98rem}.sc p{margin:2px 0;font-size:.9rem}.sc .l{color:var(--mut);font-size:.84rem}
 .note{font-size:.78rem;color:var(--mut)}
+.priv{background:var(--accbg);border-radius:12px;padding:10px 12px;font-size:.85rem;margin-bottom:6px}
+.warn{color:var(--bad);font-size:.82rem}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:560px){.roles{grid-template-columns:1fr}.ax{grid-template-columns:90px 1fr 32px}}
 @media print{.hero,.nav,.acts,.tabs,.no-print{display:none!important}body{background:#fff}.card{border:0;box-shadow:none}.big{-webkit-text-fill-color:#2B4FB8}}
 </style>
 </head>
 <body>
-<header class="hero"><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
-<div><h1>Vigía</h1><p>Prueba de resistencia financiera: de 1 mes a 20 años</p></div></div></header>
+<header class="hero"><div id="hd"></div></header>
 <main id="app"></main>
 <script>
 const $=id=>document.getElementById(id),app=$('app');
-const ROLES=[['emp','Empleado','Ingreso de nómina'],['ind','Independiente','Clientes o contratos'],['bus','Empresario','Negocio propio']];
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let LG=ls.get('vigia-lang')?(ls.get('vigia-lang')==='en'?1:0):((navigator.language||'').toLowerCase().startsWith('en')?1:0);
+const x=(a,b)=>LG?b:a,tt=p=>Array.isArray(p)?p[LG]:p;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const ROLES=[['emp',['Empleado','Employee'],['Ingreso de nómina','Payroll income']],['ind',['Independiente','Self-employed'],['Clientes o contratos','Clients or contracts']],['bus',['Empresario','Business owner'],['Negocio propio','Own business']]];
 const TGT={emp:6,ind:9,bus:12};
-const HZ=[[0,'Hoy'],[1,'1 mes'],[6,'6 meses'],[12,'1 año'],[36,'3 años'],[60,'5 años'],[120,'10 años'],[240,'20 años']];
-// [id, etiqueta, tipo(m dinero,p %,c casilla,s lista), ayuda, opcional/opciones]
+const HZ=[[0,['Hoy','Today']],[1,['1 mes','1 month']],[6,['6 meses','6 months']],[12,['1 año','1 year']],[36,['3 años','3 years']],[60,['5 años','5 years']],[120,['10 años','10 years']],[240,['20 años','20 years']]];
+const AXL={aut:['Autonomía','Autonomy'],sal:['Salud','Health'],opo:['Oportunidad','Opportunity'],deu:['Deuda','Debt'],ind:['Independencia','Independence'],div:['Diversificación','Diversification'],ing:['Ingreso','Income'],pro:['Protección','Protection'],inm:['Inmuebles','Real estate'],neg:['Negocio','Business']};
+// [id, etiqueta, tipo(m dinero,p %,n número,c casilla,s lista), ayuda, opciones]
 const G=[
-['Ingresos y gastos','Empieza por lo que entra y sale cada mes.',[
- ['ing','Ingreso mensual neto','m','Lo que te llega después de descuentos. Si eres empresario, lo que te pagas.'],
- ['pas','Ingresos que no dependen de tu trabajo','m','Dividendos, intereses, regalías. Los arriendos de inmuebles van más adelante.'],
- ['fue','¿Qué parte de tu ingreso viene de una sola fuente?','p','Tu empleador o tu cliente principal, en porcentaje.'],
- ['gas','Gastos mensuales de tu vida, sin cuotas de deudas','m',''],
- ['ess','De esos, ¿cuánto es esencial?','m','Vivienda, comida, servicios, salud, transporte. Si lo dejas vacío asumimos 75%.']]],
-['Colchón e inversiones','Qué tienes disponible si algo falla.',[
- ['efe','Dinero disponible hoy','m','Cuentas, efectivo y fondo de emergencia.'],
- ['mer','Inversiones que podrías vender en días','m','Acciones, fondos, CDT, cripto. En una crisis cuentan al 85%.'],
- ['fsa','Fondo separado solo para salud','m','Opcional.']]],
-['Deudas','Las deudas caras pesan más que las baratas.',[
- ['deu','Saldo de deudas de consumo','m','Tarjetas, libranzas, créditos personales, vehículo.'],
- ['cuo','Cuota mensual de esas deudas','m',''],
- ['tde','Tasa anual de la más cara','p','Está en tu extracto o contrato.']]],
-['Bienes raíces','Casas, apartamentos, lotes y locales. Deja en 0 si no tienes.',[
- ['inm','Valor de tus inmuebles','m','Precio al que podrías venderlos hoy.'],
- ['hip','Saldo de créditos hipotecarios','m',''],
- ['cuoH','Cuota mensual hipotecaria','m',''],
- ['tHi','Tasa anual hipotecaria','p',''],
- ['arr','Arriendo que recibes al mes','m',''],
- ['ten','Costos mensuales de tenerlos','m','Predial, administración, mantenimiento y seguros, prorrateados al mes.']]],
-['Salud y familia','Lo que protege a los tuyos si tú faltas o te enfermas.',[
- ['dep','Personas que dependen de tu ingreso','n','Hijos, padres, pareja.'],
- ['seg','Tu cobertura de salud','s','',['Sin seguro','Solo el obligatorio','Con complementario']],
- ['scost','Si tuvieras un problema grave de salud, ¿cuánto pagarías de tu bolsillo?','m','Tratamientos, medicinas, copagos, no cubiertos.'],
- ['sv','Valor de tu seguro de vida','m','Opcional.'],
- ['test','Tengo testamento o beneficiarios definidos','c'],
- ['docs','Alguien de confianza sabe dónde están mis documentos y accesos','c']]],
-['Tu negocio','Solo si vendes o facturas por tu cuenta.',[
- ['ven','Ventas mensuales promedio','m',''],
- ['cfj','Costos fijos mensuales del negocio','m','Arriendo, nómina, servicios, cuotas.'],
- ['caj','Caja disponible del negocio','m',''],
- ['cli','Porcentaje de ventas de tu mayor cliente','p',''],
- ['vneg','Valor estimado del negocio','m','Opcional. Cuenta como patrimonio poco líquido.']],['ind','bus']],
-['Oportunidades','Qué tan rápido podrías actuar.',[
- ['opo','Monto de una oportunidad que no dejarías pasar','m','Un negocio, un inmueble, un estudio. Si lo dejas vacío usamos 10 veces tu ingreso.'],
- ['mon','Moneda','s','',['COP','MXN','ARS','CLP','PEN','USD']]]]
+[['Ingresos y gastos','Income and expenses'],['Empieza por lo que entra y sale cada mes.','Start with what comes in and goes out each month.'],[
+ ['ing',['Ingreso mensual neto','Net monthly income'],'m',['Lo que te llega después de descuentos. Si eres empresario, lo que te pagas.','What you receive after deductions. If you own a business, what you pay yourself.']],
+ ['pas',['Ingresos que no dependen de tu trabajo','Income that does not depend on your work'],'m',['Dividendos, intereses, regalías. Los arriendos van más adelante.','Dividends, interest, royalties. Rent comes later.']],
+ ['fue',['¿Qué parte de tu ingreso viene de una sola fuente?','How much of your income comes from a single source?'],'p',['Tu empleador o tu cliente principal, en porcentaje.','Your employer or main client, as a percentage.']],
+ ['gas',['Gastos mensuales de tu vida, sin cuotas de deudas','Monthly living expenses, excluding debt payments'],'m',''],
+ ['ess',['De esos, ¿cuánto es esencial?','Of those, how much is essential?'],'m',['Vivienda, comida, servicios, salud, transporte. Vacío = 75%.','Housing, food, utilities, health, transport. Empty = 75%.']]]],
+[['Colchón e inversiones','Cushion and investments'],['Qué tienes disponible si algo falla.','What you have available if something fails.'],[
+ ['efe',['Dinero disponible hoy','Cash available today'],'m',['Cuentas, efectivo y fondo de emergencia.','Accounts, cash and emergency fund.']],
+ ['mer',['Inversiones que podrías vender en días','Investments you could sell within days'],'m',['Acciones, fondos, CDT, cripto. En una crisis cuentan al 85%.','Stocks, funds, term deposits, crypto. Counted at 85% in a crisis.']],
+ ['fsa',['Fondo separado solo para salud','Fund set aside only for health'],'m',['Opcional.','Optional.']]]],
+[['Deudas','Debt'],['Las deudas caras pesan más que las baratas.','Expensive debt weighs more than cheap debt.'],[
+ ['deu',['Saldo de deudas de consumo','Consumer debt balance'],'m',['Tarjetas, libranzas, créditos personales, vehículo.','Cards, payroll loans, personal loans, vehicle.']],
+ ['cuo',['Cuota mensual de esas deudas','Monthly payment on that debt'],'m',''],
+ ['tde',['Tasa anual de la más cara','Annual rate of the most expensive'],'p',['Está en tu extracto o contrato.','It is on your statement or contract.']]]],
+[['Bienes raíces','Real estate'],['Casas, apartamentos, lotes y locales. Deja en 0 si no tienes.','Houses, apartments, land and shops. Leave 0 if you have none.'],[
+ ['inm',['Valor de tus inmuebles','Value of your properties'],'m',['Precio al que podrías venderlos hoy.','Price you could sell them for today.']],
+ ['hip',['Saldo de créditos hipotecarios','Mortgage balance'],'m',''],
+ ['cuoH',['Cuota mensual hipotecaria','Monthly mortgage payment'],'m',''],
+ ['tHi',['Tasa anual hipotecaria','Annual mortgage rate'],'p',''],
+ ['arr',['Arriendo que recibes al mes','Monthly rent you receive'],'m',''],
+ ['ten',['Costos mensuales de tenerlos','Monthly holding costs'],'m',['Predial, administración, mantenimiento y seguros, al mes.','Property tax, fees, upkeep and insurance, per month.']]]],
+[['Salud y familia','Health and family'],['Lo que protege a los tuyos si tú faltas o te enfermas.','What protects your people if you are sick or gone.'],[
+ ['dep',['Personas que dependen de tu ingreso','People who depend on your income'],'n',['Hijos, padres, pareja.','Children, parents, partner.']],
+ ['seg',['Tu cobertura de salud','Your health coverage'],'s','',[['Sin seguro','Solo el obligatorio','Con complementario'],['No coverage','Mandatory only','With supplementary']]],
+ ['scost',['Si tuvieras un problema grave de salud, ¿cuánto pagarías de tu bolsillo?','If you had a serious health problem, how much would you pay out of pocket?'],'m',['Tratamientos, medicinas y copagos no cubiertos.','Uncovered treatment, medicine and copays.']],
+ ['sv',['Valor de tu seguro de vida','Life insurance amount'],'m',['Opcional.','Optional.']],
+ ['test',['Tengo testamento o beneficiarios definidos','I have a will or named beneficiaries'],'c'],
+ ['docs',['Alguien de confianza sabe dónde están mis documentos y accesos','Someone I trust knows where my documents and access details are'],'c']]],
+[['Tu negocio','Your business'],['Solo si vendes o facturas por tu cuenta.','Only if you sell or invoice on your own.'],[
+ ['ven',['Ventas mensuales promedio','Average monthly sales'],'m',''],
+ ['cfj',['Costos fijos mensuales del negocio','Monthly fixed costs of the business'],'m',['Arriendo, nómina, servicios, cuotas.','Rent, payroll, utilities, loan payments.']],
+ ['caj',['Caja disponible del negocio','Business cash on hand'],'m',''],
+ ['cli',['Porcentaje de ventas de tu mayor cliente','Share of sales from your biggest client'],'p',''],
+ ['vneg',['Valor estimado del negocio','Estimated business value'],'m',['Opcional. Cuenta como patrimonio poco líquido.','Optional. Counts as illiquid wealth.']]],['ind','bus']],
+[['Oportunidades y moneda','Opportunities and currency'],['Qué tan rápido podrías actuar.','How fast you could act.'],[
+ ['opo',['Monto de una oportunidad que no dejarías pasar','Amount of an opportunity you would not let pass'],'m',['Un negocio, un inmueble, un estudio. Vacío = 10 veces tu ingreso.','A business, a property, a course. Empty = 10 times your income.']],
+ ['mon',['Moneda','Currency'],'s','',[['COP','MXN','ARS','CLP','PEN','USD'],['COP','MXN','ARS','CLP','PEN','USD']]]]]
 ];
-let A={role:'emp',mon:0},step=0,hz=0,last=null;
-try{A=Object.assign(A,JSON.parse(localStorage.getItem('vigia-v1')||'{}'))}catch(e){}
-const q=new URLSearchParams(location.search);if(q.get('neto')&&!A.ing)A.ing=q.get('neto');
+let A={role:'emp',mon:0},step=0,hz=0,P={n:'',q:'',t:0,e:0};
+try{A=Object.assign(A,JSON.parse(ls.get('vigia-v1')||'{}'))}catch(e){}
+const qs=new URLSearchParams(location.search);if(qs.get('neto')&&!A.ing)A.ing=qs.get('neto');
 const CUR=()=>['COP','MXN','ARS','CLP','PEN','USD'][+A.mon||0];
-const money=n=>new Intl.NumberFormat('es',{style:'currency',currency:CUR(),currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(Math.round(n));
-const mo=x=>!isFinite(x)?'sin límite':x>=24?(x/12).toFixed(1).replace('.',',')+' años':x.toFixed(1).replace('.',',')+' meses';
-const g=id=>+A[id]||0,save=()=>{try{localStorage.setItem('vigia-v1',JSON.stringify(A))}catch(e){}};
-const cl=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
-const groups=()=>G.filter(x=>!x[3]||x[3].includes(A.role));
+const money=n=>new Intl.NumberFormat(LG?'en':'es',{style:'currency',currency:CUR(),currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(Math.round(n));
+const mo=v=>{if(!isFinite(v))return x('sin límite','no limit');const s=(v>=24?v/12:v).toFixed(1);return (LG?s:s.replace('.',','))+(v>=24?x(' años',' years'):x(' meses',' months'))};
+const g=id=>+A[id]||0,save=()=>ls.set('vigia-v1',JSON.stringify(A)),cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const groups=()=>G.filter(v=>!v[3]||v[3].includes(A.role));
 
-function head(){const n=groups().length+1;return `<div class="bar"><i style="width:${(step/n)*100}%"></i></div>`}
+function head(){$('hd').innerHTML=`<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="t"><h1>Vigía</h1><p>${x('Prueba de resistencia financiera: de 1 mes a 20 años','Financial resilience test: from 1 month to 20 years')}</p></div><div class="lg" role="group" aria-label="Language"><button data-l="es" aria-pressed="${!LG}">ES</button><button data-l="en" aria-pressed="${!!LG}">EN</button></div>`;document.documentElement.lang=LG?'en':'es'}
+const bar=()=>`<div class="bar"><i style="width:${step/(groups().length+1)*100}%"></i></div>`;
 function render(){
-  const gs=groups();
-  if(step===0){app.innerHTML=`<div class="card">${head()}<h2>¿Quién eres hoy?</h2><p class="lead">Vigía ajusta las preguntas y los objetivos a tu situación. Tus respuestas se quedan en este dispositivo y todas son opcionales.</p>
-  <div class="roles">${ROLES.map(r=>`<button type="button" class="role" data-r="${r[0]}" aria-pressed="${A.role===r[0]}"><b>${r[1]}</b><small>${r[2]}</small></button>`).join('')}</div>
-  <div class="nav"><span></span><button class="btn s" id="nx">Empezar</button></div></div>`;return}
+  head();const gs=groups();
+  if(step===0){app.innerHTML=`<div class="card">${bar()}<h2>${x('¿Quién eres hoy?','Who are you today?')}</h2><p class="lead">${x('Vigía ajusta preguntas y objetivos a tu situación. Tus respuestas se quedan en este dispositivo y todas son opcionales.','Vigía adapts its questions and goals to your situation. Your answers stay on this device and all are optional.')}</p>
+  <div class="roles">${ROLES.map(r=>`<button type="button" class="role" data-r="${r[0]}" aria-pressed="${A.role===r[0]}"><b>${tt(r[1])}</b><small>${tt(r[2])}</small></button>`).join('')}</div>
+  <div class="nav"><span></span><button class="btn s" id="nx">${x('Empezar','Start')}</button></div></div>`;return}
   if(step>gs.length){result();return}
-  const[t,l,qs]=gs[step-1];
-  app.innerHTML=`<div class="card">${head()}<h2>${t}</h2><p class="lead">${l}</p>`+qs.map(([id,lb,ty,h,op])=>{
-    const v=A[id]??'',hh=h?`<span class="h">${h}</span>`:'';
-    if(ty==='c')return `<label class="chk"><input type="checkbox" data-id="${id}"${A[id]?' checked':''}><span>${lb}</span></label>`;
-    if(ty==='s')return `<label for="${id}">${lb}${hh}</label><select id="${id}" data-id="${id}">${op.map((o,i)=>`<option value="${i}"${+v===i?' selected':''}>${o}</option>`).join('')}</select>`;
-    return `<label for="${id}">${lb}${hh}</label><input id="${id}" data-id="${id}" type="number" inputmode="decimal" min="0" value="${v}" placeholder="${ty==='p'?'0 a 100':'0'}">${ty==='m'?`<div class="fm" id="f_${id}">${v?money(v):''}</div>`:''}`}).join('')+
-  `<div class="nav"><button class="btn" id="bk">Atrás</button><button class="btn s" id="nx">${step===gs.length?'Ver mi radar':'Siguiente'}</button></div></div>`;
-}
+  const[t,l,qq]=gs[step-1];
+  app.innerHTML=`<div class="card">${bar()}<h2>${tt(t)}</h2><p class="lead">${tt(l)}</p>`+qq.map(([id,lb,ty,h,op])=>{
+    const v=A[id]??'',hh=h?`<span class="h">${tt(h)}</span>`:'';
+    if(ty==='c')return `<label class="chk"><input type="checkbox" data-id="${id}"${A[id]?' checked':''}><span>${tt(lb)}</span></label>`;
+    if(ty==='s')return `<label for="${id}">${tt(lb)}${hh}</label><select id="${id}" data-id="${id}">${op[LG].map((o,i)=>`<option value="${i}"${+v===i?' selected':''}>${o}</option>`).join('')}</select>`;
+    return `<label for="${id}">${tt(lb)}${hh}</label><input id="${id}" data-id="${id}" type="number" inputmode="decimal" min="0" value="${v}" placeholder="${ty==='p'?x('0 a 100','0 to 100'):'0'}">${ty==='m'?`<div class="fm" id="f_${id}">${v?money(v):''}</div>`:''}`}).join('')+
+  `<div class="nav"><button class="btn" id="bk">${x('Atrás','Back')}</button><button class="btn s" id="nx">${step===gs.length?x('Ver mi radar','See my radar'):x('Siguiente','Next')}</button></div></div>`}
 app.addEventListener('click',e=>{
   const r=e.target.closest('[data-r]');if(r){A.role=r.dataset.r;save();render()}
   if(e.target.id==='nx'){step++;render();scrollTo(0,0)}
   if(e.target.id==='bk'){step--;render();scrollTo(0,0)}
   const h=e.target.closest('[data-h]');if(h){hz=+h.dataset.h;result()}
   if(e.target.id==='edit'){step=1;render()}
-  if(e.target.id==='rst'&&confirm('¿Borrar todas tus respuestas de este dispositivo?')){A={role:'emp',mon:0};save();step=0;render()}
+  if(e.target.id==='rst'&&confirm(x('¿Borrar todas tus respuestas de este dispositivo?','Delete all your answers from this device?'))){A={role:'emp',mon:0};save();step=0;render()}
   if(e.target.id==='svr')saveReading();
   if(e.target.id==='prt')print();
+  if(e.target.id==='cp'){const o=$('po'),b=e.target;o.select();(navigator.clipboard?navigator.clipboard.writeText(o.value):Promise.reject()).catch(()=>document.execCommand('copy'));b.textContent=x('Copiado','Copied');setTimeout(()=>b.textContent=x('Copiar prompt','Copy prompt'),1500)}
 });
-app.addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;
+$('hd').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){LG=b.dataset.l==='en'?1:0;ls.set('vigia-lang',b.dataset.l);render()}});
+app.addEventListener('input',e=>{
+  const p=e.target.dataset.p;if(p){P[p]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;buildPrompt();return}
+  const id=e.target.dataset.id;if(!id)return;
   A[id]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;save();
   const f=$('f_'+id);if(f)f.textContent=A[id]?money(A[id]):''});
 
-// Proyección mensual en dinero de hoy: cada país tiene inflación distinta, por eso se usa una tasa real simple.
+// Proyección mensual en dinero de hoy (tasas reales simples)
 function proj(n){
   const INF=.05,rm=.04/12,rv=.015/12,rd=Math.max(0,g('tde')-INF*100)/1200,rh=Math.max(0,g('tHi')-INF*100)/1200;
   let L=g('efe')+g('fsa'),M=g('mer'),V=g('inm'),H=g('hip'),D=g('deu');
@@ -150,71 +163,119 @@ function proj(n){
   for(let i=0;i<n;i++){
     const cD=D>0?Math.min(g('cuo'),D*(1+rd)):0,cH=H>0?Math.min(g('cuoH'),H*(1+rh)):0;
     D=Math.max(0,D*(1+rd)-cD);H=Math.max(0,H*(1+rh)-cH);
-    let s=g('ing')+pas-gas-cD-cH-g('ten');
-    if(s>=0){const a=Math.max(0,Math.min(s,tgt-L));L+=a;M+=s-a}else{const t=Math.min(L,-s);L-=t;M=Math.max(0,M+(-s-t)*-1)}
+    const s=g('ing')+pas-gas-cD-cH-g('ten');
+    if(s>=0){const a=Math.max(0,Math.min(s,tgt-L));L+=a;M+=s-a}else{const t=Math.min(L,-s);L-=t;M=Math.max(0,M-(-s-t))}
     M*=1+rm;V*=1+rv}
   return{L,M,V,H,D,n}}
 function met(S){
   const gas=g('gas'),ess=g('ess')||.75*gas,pas=g('pas')+g('arr'),cD=S.D>0?g('cuo'):0,cH=S.H>0?g('cuoH'):0,ten=g('ten');
-  const burn=Math.max(0,gas+cD+cH+ten-pas),liq=S.L+.85*S.M,ing=g('ing');
-  return{gas,ess,pas,cD,cH,ten,burn,liq,ing,cash:S.L,tot:g('ing')+pas,fix:cD+cH+ten,eq:Math.max(0,S.V-S.H),T:TGT[A.role]}}
+  return{gas,ess,pas,cD,cH,ten,burn:Math.max(0,gas+cD+cH+ten-pas),liq:S.L+.85*S.M,ing:g('ing'),cash:S.L,tot:g('ing')+pas,fix:cD+cH+ten,eq:Math.max(0,S.V-S.H),T:TGT[A.role]}}
 function axes(S){
-  const m=met(S),o=[],ad=(k,l,v)=>o.push([k,l,Math.round(cl(v))]);
-  if(m.gas>0)ad('aut','Autonomía',m.burn>0?m.liq/m.burn/m.T*100:100);
-  const lossMo=A.role==='emp'?.34:1,need=g('scost')+3*m.ing*lossMo,pay=m.liq+g('fsa')*0;
-  if(m.ing>0||g('scost')>0)ad('sal','Salud',(need>0?pay/need*75:100)-(+A.seg===0?15:0));
-  if(m.gas>0){const free=Math.max(0,m.liq-6*m.ess),tg=g('opo')||10*m.ing;ad('opo','Oportunidad',tg>0?free/tg*100:100)}
-  if(m.ing>0){const dti=m.fix/(m.tot||1)*100;ad('deu','Deuda',100-cl((dti-10)*2.5)-(g('tde')>30?15:0))}
-  if(m.gas>0)ad('ind','Independencia',m.pas/(m.gas+m.fix)*100);
+  const m=met(S),o=[],ad=(k,v)=>o.push([k,tt(AXL[k]),Math.round(cl(v))]);
+  if(m.gas>0)ad('aut',m.burn>0?m.liq/m.burn/m.T*100:100);
+  const need=g('scost')+3*m.ing*(A.role==='emp'?.34:1);
+  if(m.ing>0||g('scost')>0)ad('sal',(need>0?m.liq/need*75:100)-(+A.seg===0?15:0));
+  if(m.gas>0){const free=Math.max(0,m.liq-6*m.ess),tg=g('opo')||10*m.ing;ad('opo',tg>0?free/tg*100:100)}
+  if(m.ing>0)ad('deu',100-cl((m.fix/(m.tot||1)*100-10)*2.5)-(g('tde')>30?15:0));
+  if(m.gas>0)ad('ind',m.pas/(m.gas+m.fix)*100);
   const pat=S.L+S.M+m.eq+g('vneg');
-  if(pat>0){const mx=Math.max(S.L,S.M,m.eq,g('vneg'))/pat;ad('div','Diversificación',100-cl((mx-.4)/.6*100))}
-  if(A.fue!==undefined&&A.fue!=='')ad('ing','Ingreso',100-g('fue')*.8);
-  ad('pro','Protección',(+A.seg?30:0)+(g('dep')===0||g('sv')>0?25:0)+(A.test?25:0)+(A.docs?20:0));
-  if(S.V>0){const ltv=S.H/S.V,cob=m.cH+m.ten>0?g('arr')/(m.cH+m.ten):1;ad('inm','Inmuebles',(100-cl((ltv-.3)/.5*100)+cl(cob*100))/2)}
-  if(A.role!=='emp'&&g('ven')>0){const b=Math.max(0,g('cfj')-g('ven')*(1-g('cli')/100));ad('neg','Negocio',b>0?g('caj')/b/6*100:100)}
+  if(pat>0)ad('div',100-cl((Math.max(S.L,S.M,m.eq,g('vneg'))/pat-.4)/.6*100));
+  if(A.fue!==undefined&&A.fue!=='')ad('ing',100-g('fue')*.8);
+  ad('pro',(+A.seg?30:0)+(g('dep')===0||g('sv')>0?25:0)+(A.test?25:0)+(A.docs?20:0));
+  if(S.V>0){const ltv=S.H/S.V,cob=m.cH+m.ten>0?g('arr')/(m.cH+m.ten):1;ad('inm',(100-cl((ltv-.3)/.5*100)+cl(cob*100))/2)}
+  if(A.role!=='emp'&&g('ven')>0){const b=Math.max(0,g('cfj')-g('ven')*(1-g('cli')/100));ad('neg',b>0?g('caj')/b/6*100:100)}
   return o}
 function scen(S){
   const m=met(S),o=[],ad=(t,r,sev,l)=>o.push({t,r,sev,l});
   const m1=m.burn>0?m.cash/m.burn:Infinity,m2=m.burn>0?m.liq/m.burn:Infinity,m3=m.burn>0?(m.liq+.8*m.eq)/m.burn:Infinity;
-  if(m.gas>0)ad('Si hoy dejas de recibir ingresos del trabajo',`Con tu efectivo aguantas ${mo(m1)} sin cambiar tu nivel de vida; con tus inversiones, ${mo(m2)}; y ${mo(m3)} si además vendes inmuebles (venderlos tarda meses y cuesta).`,m2<3?2:m2<m.T?1:0,
-    m2<m.T?`Para tu meta de ${m.T} meses te faltan ${money(m.T*m.burn-m.liq)} de colchón.`:`Ya superas tu meta de ${m.T} meses.`);
-  const lm=A.role==='emp'?.34:1,need=g('scost')+3*m.ing*lm,ratio=need>0?m.liq/need:2;
-  if(m.ing>0||g('scost')>0)ad('Si te enfermas y necesitas pagar tu salud',`Necesitarías cerca de ${money(need)} entre gastos médicos e ingreso perdido durante 3 meses. Tienes ${money(m.liq)} disponibles: cubres ${Math.round(Math.min(ratio,9.99)*100)}%.`,ratio<.6?2:ratio<1?1:0,
-    +A.seg===0?'Sin cobertura de salud, un solo evento puede consumir años de ahorro. Es la protección con mejor relación costo-beneficio.':ratio<1?`Te faltan ${money(need-m.liq)} para cubrirlo sin vender inversiones a mal precio.`:'Tu colchón alcanza para este evento.');
+  if(m.gas>0)ad(x('Si hoy dejas de recibir ingresos del trabajo','If you stop receiving income from work'),
+    x(`Con tu efectivo aguantas ${mo(m1)} sin cambiar tu nivel de vida; con tus inversiones, ${mo(m2)}; y ${mo(m3)} si además vendes inmuebles (venderlos tarda y cuesta).`,`Your cash lasts ${mo(m1)} at your current lifestyle; with investments, ${mo(m2)}; and ${mo(m3)} if you also sell property (selling is slow and costly).`),
+    m2<3?2:m2<m.T?1:0,m2<m.T?x(`Para tu meta de ${m.T} meses te faltan ${money(m.T*m.burn-m.liq)} de colchón.`,`To reach your ${m.T}-month goal you need ${money(m.T*m.burn-m.liq)} more in your cushion.`):x(`Ya superas tu meta de ${m.T} meses.`,`You already exceed your ${m.T}-month goal.`));
+  const need=g('scost')+3*m.ing*(A.role==='emp'?.34:1),ratio=need>0?m.liq/need:2;
+  if(m.ing>0||g('scost')>0)ad(x('Si te enfermas y necesitas pagar tu salud','If you fall ill and need to pay for your health'),
+    x(`Necesitarías cerca de ${money(need)} entre gastos médicos e ingreso perdido durante 3 meses. Tienes ${money(m.liq)} disponibles: cubres ${Math.round(Math.min(ratio,9.99)*100)}%.`,`You would need about ${money(need)} for medical costs and 3 months of lost income. You have ${money(m.liq)} available: ${Math.round(Math.min(ratio,9.99)*100)}% covered.`),
+    ratio<.6?2:ratio<1?1:0,+A.seg===0?x('Sin cobertura de salud, un solo evento puede consumir años de ahorro: es la protección con mejor relación costo-beneficio.','Without health coverage, one event can wipe out years of savings: it is the best cost-benefit protection.'):ratio<1?x(`Te faltan ${money(need-m.liq)} para cubrirlo sin vender inversiones a mal precio.`,`You are ${money(need-m.liq)} short of covering it without selling investments at a bad price.`):x('Tu colchón alcanza para este evento.','Your cushion covers this event.'));
   const loss=.4*S.M+.15*S.V,pat=S.L+S.M+S.V-S.H,fam=m.tot>=m.gas+m.fix;
-  if(S.M+S.V>0)ad('Si caen tus inversiones pero tu trabajo sigue',`Perderías ${money(loss)} de valor (${pat>0?Math.round(loss/pat*100):0}% de tu patrimonio). ${fam?'Tu ingreso cubre los gastos sin vender nada: tu familia no sufre en el día a día.':'Hoy tus ingresos no cubren tus gastos y cuotas, así que dependerías de vender activos con pérdida: sí afectaría a tu familia.'}`,!fam?2:loss/(pat||1)>.3?1:0,
-    fam?'Lo importante es no vender en la caída: tu flujo te lo permite.':`Cierra el déficit de ${money(m.gas+m.fix-m.tot)} al mes antes de depender de inversiones.`);
+  if(S.M+S.V>0)ad(x('Si caen tus inversiones pero tu trabajo sigue','If your investments fall but your job continues'),
+    x(`Perderías ${money(loss)} de valor (${pat>0?Math.round(loss/pat*100):0}% de tu patrimonio). ${fam?'Tu ingreso cubre los gastos sin vender nada: tu familia no sufre en el día a día.':'Tus ingresos hoy no cubren gastos y cuotas: tendrías que vender activos con pérdida y tu familia sí lo sentiría.'}`,`You would lose ${money(loss)} in value (${pat>0?Math.round(loss/pat*100):0}% of your net worth). ${fam?'Your income covers expenses without selling anything: your family is not affected day to day.':'Your income does not cover expenses and payments today: you would sell assets at a loss and your family would feel it.'}`),
+    !fam?2:loss/(pat||1)>.3?1:0,fam?x('Lo importante es no vender en la caída: tu flujo te lo permite.','The key is not selling during the drop: your cash flow allows it.'):x(`Cierra el déficit de ${money(m.gas+m.fix-m.tot)} al mes antes de depender de inversiones.`,`Close the ${money(m.gas+m.fix-m.tot)} monthly gap before relying on investments.`));
   const free=Math.max(0,m.liq-6*m.ess),tg=g('opo')||10*m.ing;
-  if(tg>0)ad('Si aparece una oportunidad y necesitas capital',`Podrías aportar ${money(free)} sin tocar tus 6 meses de gastos esenciales: ${Math.round(Math.min(free/tg,9.99)*100)}% de una oportunidad de ${money(tg)}.`,free/tg<.3?2:free/tg<.8?1:0,
-    free<tg?`Faltarían ${money(tg-free)}: piensa en socios o crédito productivo, nunca en deuda de consumo.`:'Puedes actuar sin comprometer tu seguridad.');
-  if(g('dep')>0){const mf=m.gas>0?(m.liq+g('sv'))/m.gas:Infinity;ad('Si tú faltas y tu familia depende de ti',`Tu familia podría mantener su nivel de vida ${mo(mf)} con tus ahorros y tu seguro de vida.`,mf<12?2:mf<24?1:0,mf<24?'Un seguro de vida temporal suele ser el modo más barato de cubrir la diferencia.':'Tu familia tendría margen para reorganizarse.')}
-  if(A.role!=='emp'&&g('ven')>0){const nv=g('ven')*(1-g('cli')/100),bn=g('cfj')-nv,r=bn>0?g('caj')/bn:Infinity;ad('Si pierdes a tu mayor cliente',`Tus ventas bajarían a ${money(nv)} al mes frente a costos fijos de ${money(g('cfj'))}. La caja del negocio dura ${mo(r)}.`,r<3?2:r<6?1:0,r<6?`Con ${money(6*bn-g('caj'))} más en caja o menos costos fijos tendrías 6 meses.`:'Tu negocio resiste esa pérdida.')}
-  if(S.V>0){const f=m.cH+m.ten,r=f>0?S.L/f:Infinity,ltv=S.H/S.V;ad('Si tus inmuebles quedan sin arrendar',`Sus costos fijos son ${money(f)} al mes y tu efectivo los cubre ${mo(r)}. Tu deuda es ${Math.round(ltv*100)}% del valor.`,r<3||ltv>.7?2:r<6||ltv>.5?1:0,ltv>.5?'Una deuda alta sobre el inmueble te deja poco margen si el precio baja.':'Mantén un fondo propio para vacancias y reparaciones.')}
+  if(tg>0)ad(x('Si aparece una oportunidad y necesitas capital','If an opportunity appears and you need capital'),
+    x(`Podrías aportar ${money(free)} sin tocar 6 meses de gastos esenciales: ${Math.round(Math.min(free/tg,9.99)*100)}% de una oportunidad de ${money(tg)}.`,`You could put in ${money(free)} without touching 6 months of essential expenses: ${Math.round(Math.min(free/tg,9.99)*100)}% of a ${money(tg)} opportunity.`),
+    free/tg<.3?2:free/tg<.8?1:0,free<tg?x(`Faltarían ${money(tg-free)}: piensa en socios o crédito productivo, nunca en deuda de consumo.`,`You would be ${money(tg-free)} short: consider partners or productive credit, never consumer debt.`):x('Puedes actuar sin comprometer tu seguridad.','You can act without compromising your security.'));
+  if(g('dep')>0){const mf=m.gas>0?(m.liq+g('sv'))/m.gas:Infinity;ad(x('Si tú faltas y tu familia depende de ti','If you are gone and your family depends on you'),
+    x(`Tu familia mantendría su nivel de vida ${mo(mf)} con tus ahorros y tu seguro de vida.`,`Your family could keep its lifestyle for ${mo(mf)} with your savings and life insurance.`),mf<12?2:mf<24?1:0,mf<24?x('Un seguro de vida temporal suele ser el modo más barato de cubrir la diferencia.','Term life insurance is usually the cheapest way to cover the gap.'):x('Tu familia tendría margen para reorganizarse.','Your family would have room to regroup.'))}
+  if(A.role!=='emp'&&g('ven')>0){const nv=g('ven')*(1-g('cli')/100),bn=g('cfj')-nv,r=bn>0?g('caj')/bn:Infinity;ad(x('Si pierdes a tu mayor cliente','If you lose your biggest client'),
+    x(`Tus ventas bajarían a ${money(nv)} al mes frente a costos fijos de ${money(g('cfj'))}. La caja dura ${mo(r)}.`,`Sales would drop to ${money(nv)} a month against fixed costs of ${money(g('cfj'))}. Cash lasts ${mo(r)}.`),r<3?2:r<6?1:0,r<6?x(`Con ${money(6*bn-g('caj'))} más en caja o menos costos fijos tendrías 6 meses.`,`With ${money(6*bn-g('caj'))} more cash or lower fixed costs you would have 6 months.`):x('Tu negocio resiste esa pérdida.','Your business withstands that loss.'))}
+  if(S.V>0){const f=m.cH+m.ten,r=f>0?S.L/f:Infinity,ltv=S.H/S.V;ad(x('Si tus inmuebles quedan sin arrendar','If your properties sit vacant'),
+    x(`Sus costos fijos son ${money(f)} al mes y tu efectivo los cubre ${mo(r)}. Tu deuda es ${Math.round(ltv*100)}% del valor.`,`Their fixed costs are ${money(f)} a month and your cash covers them for ${mo(r)}. Your debt is ${Math.round(ltv*100)}% of value.`),r<3||ltv>.7?2:r<6||ltv>.5?1:0,ltv>.5?x('Una deuda alta sobre el inmueble deja poco margen si el precio baja.','High debt on the property leaves little room if prices fall.'):x('Mantén un fondo propio para vacancias y reparaciones.','Keep your own fund for vacancies and repairs.'))}
   return o}
 function radar(now,hzv){
   const n=hzv.length,R=105,C=170,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+Math.cos(a)*R*v/100,C+Math.sin(a)*R*v/100]};
-  const poly=(arr,f)=>arr.map((a,i)=>pt(i,a[2]).map(x=>x.toFixed(1)).join(',')).join(' ');
-  let s=`<svg class="rad" viewBox="0 0 340 340" role="img" aria-label="Radar de resistencia financiera"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B7BF4"/><stop offset="1" stop-color="#7A4EE1"/></linearGradient></defs>`;
+  const poly=arr=>arr.map((a,i)=>pt(i,a[2]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let s=`<svg class="rad" viewBox="0 0 340 340" role="img" aria-label="Radar"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B7BF4"/><stop offset="1" stop-color="#7A4EE1"/></linearGradient></defs>`;
   [25,50,75,100].forEach(v=>s+=`<polygon points="${hzv.map((_,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="#E2E4F0"/>`);
-  hzv.forEach((a,i)=>{const[x,y]=pt(i,100),[lx,ly]=pt(i,122);s+=`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="#E2E4F0"/><text x="${lx}" y="${ly}" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="#6A6E8E">${a[1]}</text>`});
+  hzv.forEach((a,i)=>{const[X,Y]=pt(i,100),[lx,ly]=pt(i,122);s+=`<line x1="${C}" y1="${C}" x2="${X}" y2="${Y}" stroke="#E2E4F0"/><text x="${lx}" y="${ly}" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="#6A6E8E">${a[1]}</text>`});
   if(hz>0)s+=`<polygon points="${poly(now)}" fill="none" stroke="#6A6E8E" stroke-dasharray="4 3"/>`;
   return s+`<polygon points="${poly(hzv)}" fill="url(#gr)" fill-opacity=".28" stroke="#5B63EA" stroke-width="2"/></svg>`}
+
+// ---- Prompts: se arman en este dispositivo; Vigía no envía nada a ningún sitio ----
+const TOP=[
+[['CDT, renta fija y liquidez','Term deposits, fixed income and liquidity'],['¿Cómo decido entre dejar mi dinero en una cuenta líquida, un CDT u otra renta fija según el plazo en que lo necesite? ¿Cómo calculo el rendimiento real después de inflación e impuestos?','How do I choose between a liquid account, a term deposit or other fixed income depending on when I need the money? How do I calculate the real return after inflation and taxes?']],
+[['Ahorrar para una meta (estudios)','Saving for a goal (education)'],['Quiero ahorrar para una meta con fecha, por ejemplo estudios. ¿Cómo calculo cuánto aportar al mes, en qué tipo de instrumentos según el plazo y cómo ajusto por inflación?','I want to save for a dated goal, such as education. How do I calculate the monthly contribution, which instrument types fit the timeline, and how do I adjust for inflation?']],
+[['Préstamo para un inmueble que genere renta','Loan for an income-producing property'],['Evalúo un crédito para un bien raíz que genere renta. ¿Qué cuentas debo hacer (renta frente a cuota, impuestos, seguros, vacancia, tasa frente a rendimiento) y en qué condiciones NO debería hacerlo?','I am evaluating a loan for a rental property. What math should I do (rent vs. payment, taxes, insurance, vacancy, rate vs. return) and under what conditions should I NOT do it?']],
+[['Aumentar mis habilidades e ingresos','Growing my skills and income'],['¿Cómo identifico qué habilidades aumentan los ingresos en mi sector, cómo las aprendo con un plan de 6 a 12 meses y cómo las convierto en más ingreso?','How do I identify which skills raise income in my field, learn them with a 6 to 12 month plan, and turn them into more income?']],
+[['Ocio gratuito mientras pago deudas','Free leisure while paying off debt'],['Tengo deudas y quiero seguir descansando sin gastar. ¿Qué actividades gratuitas o muy baratas me sugieres y cómo armo una rutina que no afecte mi plan?','I have debt and want to keep resting without spending. Which free or very cheap activities do you suggest, and how do I build a routine that does not hurt my plan?']],
+[['Qué hacer con un ingreso extra','What to do with extra income'],['Voy a recibir un ingreso extraordinario (prima, bono, herencia o premio). ¿Cómo lo asigno por escrito entre colchón, deuda, inversión y disfrute, y qué regla me evita gastarlo todo?','I will receive extra income (bonus, inheritance or prize). How do I allocate it in writing between cushion, debt, investing and enjoyment, and what rule stops me from spending it all?']],
+[['Evaluar una oportunidad','Evaluating an opportunity'],['Me presentaron una oportunidad de negocio o inversión. ¿Qué preguntas debo hacer para saber si me conviene, cómo detecto señales de fraude y cuánto de mi colchón puedo arriesgar?','I was offered a business or investment opportunity. What should I ask to know if it suits me, how do I spot fraud signs, and how much of my cushion can I risk?']],
+[['Hablar de dinero con mi pareja','Talking about money with my partner'],['Quiero hablar de dinero con mi pareja. ¿Cómo estructuro la conversación (metas, aportes, cuentas, qué pasa si nos separamos) sin que se convierta en una pelea?','I want to talk about money with my partner. How do I structure the conversation (goals, contributions, accounts, what happens if we separate) without it becoming a fight?']]];
+const rg=(v,cuts,lab)=>{const i=cuts.findIndex(c=>v<c);return tt(lab[i<0?cuts.length:i])};
+function buildPrompt(){
+  const o=$('po');if(!o)return;
+  const S=proj(0),m=met(S),a=axes(S).sort((p,q)=>p[2]-q[2]),mos=m.burn>0?m.liq/m.burn:99,dti=m.fix/(m.tot||1)*100;
+  const role=tt(ROLES.find(r=>r[0]===A.role)[1]);
+  const L=[x('Actúa como un educador financiero. Quiero entender MÉTODOS y criterios, no recibir recomendaciones de productos ni de entidades concretas. Explica riesgos, costos, plazos y cómo verificar la información. Si mencionas tasas, normas o precios, indica la fecha y la fuente, y avísame cuando algo pueda haber cambiado.','Act as a financial educator. I want to understand METHODS and criteria, not recommendations of specific products or institutions. Explain risks, costs, time horizons and how to verify information. If you mention rates, rules or prices, give the date and source, and warn me when something may have changed.'),'',
+   x('Mi situación (en rangos, sin cifras exactas):','My situation (in ranges, no exact figures):'),
+   `- ${x('Perfil','Profile')}: ${role}`,
+   `- ${x('Colchón de emergencia','Emergency cushion')}: ${rg(mos,[1,3,6,12],[['menos de 1 mes','less than 1 month'],['1 a 3 meses','1 to 3 months'],['3 a 6 meses','3 to 6 months'],['6 a 12 meses','6 to 12 months'],['más de 12 meses','more than 12 months']])}`,
+   `- ${x('Peso de las deudas sobre mi ingreso','Debt load relative to income')}: ${rg(dti,[10,25,40],[['bajo (menos de 10%)','low (under 10%)'],['moderado (10 a 25%)','moderate (10 to 25%)'],['alto (25 a 40%)','high (25 to 40%)'],['muy alto (más de 40%)','very high (over 40%)']])}`,
+   `- ${x('Dependencia de una sola fuente de ingreso','Dependence on a single income source')}: ${A.fue===undefined||A.fue===''?x('sin dato','no data'):rg(g('fue'),[50,80],[['baja','low'],['media','medium'],['alta','high']])}`,
+   `- ${x('Bienes raíces','Real estate')}: ${g('inm')>0?x('sí','yes'):'no'}`,
+   `- ${x('Personas que dependen de mí','People who depend on me')}: ${g('dep')}`];
+  if(a.length)L.push(`- ${x('Mis puntos más débiles','My weakest areas')}: ${a.slice(0,2).map(v=>v[1]).join(', ')}`);
+  if(P.e)L.push(`- ${x('Cifras exactas','Exact figures')} (${CUR()}): ${x('ingreso','income')} ${g('ing')}, ${x('gastos','expenses')} ${g('gas')}, ${x('efectivo','cash')} ${g('efe')}, ${x('inversiones','investments')} ${g('mer')}, ${x('deudas','debt')} ${g('deu')}, ${x('cuota','payment')} ${g('cuo')}`);
+  if(P.n.trim())L.push(`- ${x('Nombre','Name')}: ${P.n.trim()}`);
+  L.push('',`${x('Tema','Topic')}: ${tt(TOP[P.t][1])}`);
+  if(P.q.trim())L.push('',`${x('Mi contexto o pregunta','My context or question')}: ${P.q.trim()}`);
+  L.push('',x('Termina con: 1) tres pasos concretos y ordenados, 2) las preguntas que debería hacerme antes de decidir y 3) los errores más comunes. Recuerda que no eres un asesor autorizado y que debo contrastar con un profesional o una fuente oficial de mi país. Responde en español.','End with: 1) three concrete, ordered steps, 2) the questions I should ask myself before deciding, and 3) the most common mistakes. Remember you are not a licensed advisor and I must check with a professional or an official source in my country. Answer in English.'));
+  o.value=L.join('\n')}
+const readH=()=>{try{return JSON.parse(ls.get('vigia-h')||'[]')}catch(e){return[]}};
+let last=null;
 function result(){
-  const S0=proj(0),S=proj(HZ[hz][0]),now=axes(S0),a=axes(S),avg=x=>x.length?Math.round(x.reduce((s,v)=>s+v[2],0)/x.length):0,o=avg(a);
-  const lab=o<40?'Frágil':o<65?'En construcción':o<85?'Sólida':'Muy sólida',col=v=>v<40?'var(--bad)':v<65?'var(--warn)':'var(--ok)';
-  const sc=scen(S).sort((x,y)=>y.sev-x.sev),H=readH(),prev=H[H.length-1];last={o:avg(now),ax:Object.fromEntries(now.map(v=>[v[0],v[2]]))};
-  app.innerHTML=`<div class="card">${head()}<div class="score"><div class="big">${o}</div><div><h2>${lab}</h2><p class="lead" style="margin:0">${HZ[hz][1]==='Hoy'?'Tu resistencia hoy':'Tu resistencia en '+HZ[hz][1]+' si mantienes tus hábitos actuales'}${prev?`. Última lectura (${prev.d}): ${prev.o}`:''}</p></div></div>
-  <div class="tabs" role="group" aria-label="Horizonte">${HZ.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hz}">${h[1]}</button>`).join('')}</div>
-  ${a.length?radar(now,a):'<p class="lead">Completa algunas respuestas para ver tu radar.</p>'}
+  const S0=proj(0),S=proj(HZ[hz][0]),now=axes(S0),a=axes(S),avg=v=>v.length?Math.round(v.reduce((s,r)=>s+r[2],0)/v.length):0,o=avg(a);
+  const lab=o<40?x('Frágil','Fragile'):o<65?x('En construcción','Under construction'):o<85?x('Sólida','Solid'):x('Muy sólida','Very solid'),col=v=>v<40?'var(--bad)':v<65?'var(--warn)':'var(--ok)';
+  const sc=scen(S).sort((p,q)=>q.sev-p.sev),H=readH(),prev=H[H.length-1],hl=tt(HZ[hz][1]);last={o:avg(now),ax:Object.fromEntries(now.map(v=>[v[0],v[2]]))};
+  app.innerHTML=`<div class="card">${bar()}<div class="score"><div class="big">${o}</div><div><h2>${lab}</h2><p class="lead" style="margin:0">${hz===0?x('Tu resistencia hoy','Your resilience today'):x('Tu resistencia en '+hl+' si mantienes tus hábitos','Your resilience in '+hl+' if you keep your habits')}${prev?x(`. Última lectura (${prev.d}): ${prev.o}`,`. Last reading (${prev.d}): ${prev.o}`):''}</p></div></div>
+  <div class="tabs" role="group">${HZ.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hz}">${tt(h[1])}</button>`).join('')}</div>
+  ${a.length?radar(now,a):`<p class="lead">${x('Completa algunas respuestas para ver tu radar.','Answer a few questions to see your radar.')}</p>`}
   <div>${a.map(v=>`<div class="ax"><span>${v[1]}</span><i><b style="width:${v[2]}%;background:${col(v[2])}"></b></i><span>${v[2]}</span></div>`).join('')}</div>
-  <p class="note">Línea punteada: hoy. Área de color: ${HZ[hz][1].toLowerCase()}. La proyección usa dinero de hoy, rendimiento real de 4% anual en inversiones y 1,5% en inmuebles, y supone que tus ingresos y gastos no cambian.</p></div>
-  <div class="card"><h2>Pruebas de estrés · ${HZ[hz][1]}</h2><p class="lead">Qué pasaría con tu situación proyectada si algo sale mal. Cada una trae una palanca para mejorarla.</p>
-  ${sc.map(x=>`<div class="sc ${['','w','b'][x.sev]}"><h3>${x.t}</h3><p>${x.r}</p><p class="l">${x.l}</p></div>`).join('')||'<p class="lead">Aún faltan datos para simular escenarios.</p>'}</div>
-  <div class="card no-print"><div class="acts"><button class="btn s" id="svr">Guardar esta lectura</button><button class="btn" id="edit">Editar respuestas</button><button class="btn" id="prt">Imprimir</button><button class="btn" id="rst">Borrar todo</button></div>
-  <p class="note" style="margin-top:12px">Vigía es una herramienta de planificación y no reemplaza a un asesor financiero, legal o de salud. No recomienda productos ni entidades. Repite la lectura cada 3 o 6 meses para ver tu avance.</p></div>`}
-const readH=()=>{try{return JSON.parse(localStorage.getItem('vigia-h')||'[]')}catch(e){return[]}};
-function saveReading(){const H=readH();H.push({d:new Date().toISOString().slice(0,10),o:last.o,ax:last.ax});try{localStorage.setItem('vigia-h',JSON.stringify(H.slice(-12)))}catch(e){}const b=$('svr');b.textContent='Guardado';setTimeout(()=>b.textContent='Guardar esta lectura',1500)}
+  <p class="note">${x('Línea punteada: hoy. Área de color: '+hl.toLowerCase()+'. La proyección usa dinero de hoy, rendimiento real de 4% anual en inversiones y 1,5% en inmuebles, y supone que tus ingresos y gastos no cambian.','Dotted line: today. Colored area: '+hl.toLowerCase()+'. The projection uses today\'s money, a 4% real annual return on investments and 1.5% on property, and assumes your income and expenses do not change.')}</p></div>
+  <div class="card"><h2>${x('Pruebas de estrés · ','Stress tests · ')}${hl}</h2><p class="lead">${x('Qué pasaría con tu situación proyectada si algo sale mal, con una palanca para mejorarla.','What would happen to your projected situation if something goes wrong, with a lever to improve it.')}</p>
+  ${sc.map(v=>`<div class="sc ${['','w','b'][v.sev]}"><h3>${v.t}</h3><p>${v.r}</p><p class="l">${v.l}</p></div>`).join('')||`<p class="lead">${x('Aún faltan datos para simular escenarios.','More data is needed to simulate scenarios.')}</p>`}</div>
+  <div class="card no-print"><h2>${x('Prompts para tu IA','Prompts for your AI')}</h2>
+  <div class="priv">${x('El prompt se arma aquí, en tu dispositivo. Vigía no envía nada a ninguna IA ni a ningún servidor: tú lo copias y lo pegas donde quieras.','The prompt is built here, on your device. Vigía sends nothing to any AI or server: you copy it and paste it wherever you like.')}</div>
+  <label for="pt">${x('Tema','Topic')}</label><select id="pt" data-p="t">${TOP.map((tp,i)=>`<option value="${i}"${i===+P.t?' selected':''}>${tt(tp[0])}</option>`).join('')}</select>
+  <label for="pq">${x('Tu pregunta o contexto (opcional)','Your question or context (optional)')}<span class="h">${x('Escríbelo con tus palabras. Evita datos como números de cuenta o documentos.','Write it in your own words. Avoid details like account or ID numbers.')}</span></label><textarea id="pq" data-p="q" rows="3">${esc(P.q)}</textarea>
+  <label for="pn">${x('Tu nombre (opcional)','Your name (optional)')}</label><input id="pn" data-p="n" value="${esc(P.n)}" autocomplete="off">
+  <label class="chk"><input type="checkbox" data-p="e"${P.e?' checked':''}><span>${x('Incluir mis cifras exactas','Include my exact figures')}<span class="h warn">${x('Por defecto solo van rangos. Las cifras exactas saldrán de Vigía en cuanto las pegues en tu IA.','By default only ranges are included. Exact figures will leave Vigía once you paste them into your AI.')}</span></span></label>
+  <label for="po">${x('Tu prompt (puedes editarlo)','Your prompt (you can edit it)')}</label><textarea id="po" rows="14"></textarea>
+  <div class="acts" style="margin-top:10px"><button class="btn s" id="cp">${x('Copiar prompt','Copy prompt')}</button></div></div>
+  <div class="card no-print"><div class="acts"><button class="btn s" id="svr">${x('Guardar esta lectura','Save this reading')}</button><button class="btn" id="edit">${x('Editar respuestas','Edit answers')}</button><button class="btn" id="prt">${x('Imprimir','Print')}</button><button class="btn" id="rst">${x('Borrar todo','Delete all')}</button></div>
+  <p class="note" style="margin-top:12px">${x('Vigía es una herramienta de planificación y no reemplaza a un asesor financiero, legal o de salud. No recomienda productos ni entidades. Repite la lectura cada 3 o 6 meses para ver tu avance.','Vigía is a planning tool and does not replace a financial, legal or health advisor. It does not recommend products or institutions. Repeat the reading every 3 to 6 months to track progress.')}</p></div>`;
+  buildPrompt()}
+function saveReading(){const H=readH();H.push({d:new Date().toISOString().slice(0,10),o:last.o,ax:last.ax});ls.set('vigia-h',JSON.stringify(H.slice(-12)));const b=$('svr');b.textContent=x('Guardado','Saved');setTimeout(()=>b.textContent=x('Guardar esta lectura','Save this reading'),1500)}
 render();
 </script>
+<script src="vigia-asesor.js" defer></script>
 </body>
 </html>
