@@ -30,7 +30,6 @@ h2{margin:0 0 4px;font-size:1.25rem}
 label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
 .h{display:block;font-weight:400;color:var(--mut);font-size:.8rem}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:inherit}
-textarea{resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,111,232,.16)}
 .fm{font-size:.8rem;color:var(--acc);min-height:1.2em}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.chk input{width:auto;margin-top:5px}
@@ -53,11 +52,42 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box
 .sc.w{border-color:var(--warn)}.sc.b{border-color:var(--bad)}
 .sc h3{margin:0;font-size:.98rem}.sc p{margin:2px 0;font-size:.9rem}.sc .l{color:var(--mut);font-size:.84rem}
 .note{font-size:.78rem;color:var(--mut)}
-.priv{background:var(--accbg);border-radius:12px;padding:10px 12px;font-size:.85rem;margin-bottom:6px}
-.warn{color:var(--bad);font-size:.82rem}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:560px){.roles{grid-template-columns:1fr}.ax{grid-template-columns:90px 1fr 32px}}
-@media print{.hero,.nav,.acts,.tabs,.no-print{display:none!important}body{background:#fff}.card{border:0;box-shadow:none}.big{-webkit-text-fill-color:#2B4FB8}}
+
+.emotions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.emo{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fff;font:inherit;cursor:pointer;text-align:left;font-weight:600}
+.emo:hover{border-color:var(--acc)}
+.emo[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
+.narrative{font-size:.98rem;line-height:1.55;margin:0 0 12px;color:var(--ink)}
+.cta{background:var(--grad);color:#fff;border-radius:14px;padding:16px;margin-top:8px}
+.cta b{font-size:1rem;display:block;margin-bottom:6px}
+.cta p{margin:0 0 12px;font-size:.9rem;opacity:.95}
+.cta button{background:#fff;color:var(--acc);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+
+.view-tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;padding:4px;background:var(--line);border-radius:12px}
+.view-tabs button{flex:1;border:0;background:none;padding:9px 12px;border-radius:9px;font:inherit;font-size:.85rem;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.view-tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+.chat-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:60vh;overflow:auto;padding-right:4px}
+.msg{max-width:88%;padding:12px 15px;border-radius:16px;font-size:.93rem;line-height:1.55}
+.msg.a{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.u{background:var(--grad);color:#fff;margin-left:auto;border-bottom-right-radius:4px;align-self:flex-end}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:999px;padding:8px 14px;font:inherit;font-size:.84rem;cursor:pointer;text-align:left}
+.chip:hover{background:var(--accbg)}
+.chat-input{display:flex;gap:8px;margin-top:12px}
+.chat-input input{flex:1}
+.chat-bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px;flex-wrap:wrap}
+
+.reading{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.reading h3{margin:0 0 4px;font-size:.95rem}
+.reading p{margin:0;color:var(--mut);font-size:.85rem}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+@media(max-width:560px){.roles{grid-template-columns:1fr}.ax{grid-template-columns:90px 1fr 32px}.emotions{grid-template-columns:1fr}}
+@media print{.hero,.nav,.acts,.tabs,.view-tabs,.chat-input,.chat-bar,.no-print{display:none!important}body{background:#fff}.card{border:0;box-shadow:none}.big{-webkit-text-fill-color:#2B4FB8}}
 </style>
 </head>
 <body>
@@ -69,11 +99,30 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 let LG=ls.get('vigia-lang')?(ls.get('vigia-lang')==='en'?1:0):((navigator.language||'').toLowerCase().startsWith('en')?1:0);
 const x=(a,b)=>LG?b:a,tt=p=>Array.isArray(p)?p[LG]:p;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const fm=t=>esc(t).replace(/\n/g,'<br>');
+
 const ROLES=[['emp',['Empleado','Employee'],['Ingreso de nómina','Payroll income']],['ind',['Independiente','Self-employed'],['Clientes o contratos','Clients or contracts']],['bus',['Empresario','Business owner'],['Negocio propio','Own business']]];
+const EMO=[
+  ['worried',['Preocupado','Worried']],
+  ['guilty',['Con culpa','Ashamed']],
+  ['curious',['Curioso','Curious']],
+  ['ready',['Listo para avanzar','Ready']],
+  ['afraid',['Con miedo','Afraid']],
+  ['tired',['Cansado','Tired']]
+];
+const EMO_TONE={
+  worried:{ack:['Gracias por decirlo. No estás exagerando.','Thanks for saying it. You are not overreacting.'],reframe:['La preocupación significa que te importa. Eso es una buena señal, no una debilidad.','Worry means it matters to you. That is a good sign, not a weakness.']},
+  guilty:{ack:['Gracias por confiarme eso.','Thanks for trusting me with that.'],reframe:['La culpa no paga deudas y no te hace mejor con el dinero. Hoy dejamos el juicio afuera.','Guilt does not pay debt and does not make you better with money. Today we leave judgment outside.']},
+  curious:{ack:['Bien. La curiosidad es el mejor punto de partida.','Good. Curiosity is the best starting point.'],reframe:['Estar aquí ya es más de lo que hace la mayoría.','Being here is already more than most people do.']},
+  ready:{ack:['Perfecto. Esa energía se nota.','Perfect. That energy shows.'],reframe:['Vamos a convertirla en algo concreto, un paso a la vez.','Let us turn it into something concrete, one step at a time.']},
+  afraid:{ack:['Gracias por decirlo.','Thanks for saying it.'],reframe:['El miedo es información. Vamos a verlo de frente, con números que no mienten.','Fear is information. Let us face it with numbers that do not lie.']},
+  tired:{ack:['Está bien estar cansado. Esto no es una carrera.','It is okay to be tired. This is not a race.'],reframe:['Vamos a ir despacio. Un paso hoy es suficiente.','Let us go slowly. One step today is enough.']}
+};
 const TGT={emp:6,ind:9,bus:12};
 const HZ=[[0,['Hoy','Today']],[1,['1 mes','1 month']],[6,['6 meses','6 months']],[12,['1 año','1 year']],[36,['3 años','3 years']],[60,['5 años','5 years']],[120,['10 años','10 years']],[240,['20 años','20 years']]];
 const AXL={aut:['Autonomía','Autonomy'],sal:['Salud','Health'],opo:['Oportunidad','Opportunity'],deu:['Deuda','Debt'],ind:['Independencia','Independence'],div:['Diversificación','Diversification'],ing:['Ingreso','Income'],pro:['Protección','Protection'],inm:['Inmuebles','Real estate'],neg:['Negocio','Business']};
-// [id, etiqueta, tipo(m dinero,p %,n número,c casilla,s lista), ayuda, opciones]
+
 const G=[
 [['Ingresos y gastos','Income and expenses'],['Empieza por lo que entra y sale cada mes.','Start with what comes in and goes out each month.'],[
  ['ing',['Ingreso mensual neto','Net monthly income'],'m',['Lo que te llega después de descuentos. Si eres empresario, lo que te pagas.','What you receive after deductions. If you own a business, what you pay yourself.']],
@@ -113,63 +162,45 @@ const G=[
  ['opo',['Monto de una oportunidad que no dejarías pasar','Amount of an opportunity you would not let pass'],'m',['Un negocio, un inmueble, un estudio. Vacío = 10 veces tu ingreso.','A business, a property, a course. Empty = 10 times your income.']],
  ['mon',['Moneda','Currency'],'s','',[['COP','MXN','ARS','CLP','PEN','USD'],['COP','MXN','ARS','CLP','PEN','USD']]]]]
 ];
-let A={role:'emp',mon:0},step=0,hz=0,P={n:'',q:'',t:0,e:0};
+
+let A={role:'emp',mon:0,__done:0},step=0,hz=0,VIEW='checkin';
+let EMO_SEL=ls.get('vigia-emo')||null;
+let CHAT=[],V=[],H=[];
 try{A=Object.assign(A,JSON.parse(ls.get('vigia-v1')||'{}'))}catch(e){}
-const qs=new URLSearchParams(location.search);if(qs.get('neto')&&!A.ing)A.ing=qs.get('neto');
+try{CHAT=JSON.parse(ls.get('vigia-chat-v1')||'[]')}catch(e){}
+try{V=JSON.parse(ls.get('vigia-conv-v1')||'[]')}catch(e){}
+try{H=JSON.parse(ls.get('vigia-h')||'[]')}catch(e){}
+
+if(A.__done)VIEW='radar';
+else if(EMO_SEL)VIEW='profile';
+
 const CUR=()=>['COP','MXN','ARS','CLP','PEN','USD'][+A.mon||0];
 const money=n=>new Intl.NumberFormat(LG?'en':'es',{style:'currency',currency:CUR(),currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(Math.round(n));
 const mo=v=>{if(!isFinite(v))return x('sin límite','no limit');const s=(v>=24?v/12:v).toFixed(1);return (LG?s:s.replace('.',','))+(v>=24?x(' años',' years'):x(' meses',' months'))};
-const g=id=>+A[id]||0,save=()=>ls.set('vigia-v1',JSON.stringify(A)),cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const g=id=>+A[id]||0,cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const save=()=>ls.set('vigia-v1',JSON.stringify(A));
+const saveChat=()=>ls.set('vigia-chat-v1',JSON.stringify(CHAT));
+const saveV=()=>ls.set('vigia-conv-v1',JSON.stringify(V));
+const saveH=()=>ls.set('vigia-h',JSON.stringify(H));
 const groups=()=>G.filter(v=>!v[3]||v[3].includes(A.role));
 
-function head(){$('hd').innerHTML=`<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="t"><h1>Vigía</h1><p>${x('Prueba de resistencia financiera: de 1 mes a 20 años','Financial resilience test: from 1 month to 20 years')}</p></div><div class="lg" role="group" aria-label="Language"><button data-l="es" aria-pressed="${!LG}">ES</button><button data-l="en" aria-pressed="${!!LG}">EN</button></div>`;document.documentElement.lang=LG?'en':'es'}
-const bar=()=>`<div class="bar"><i style="width:${step/(groups().length+1)*100}%"></i></div>`;
-function render(){
-  head();const gs=groups();
-  if(step===0){app.innerHTML=`<div class="card">${bar()}<h2>${x('¿Quién eres hoy?','Who are you today?')}</h2><p class="lead">${x('Vigía ajusta preguntas y objetivos a tu situación. Tus respuestas se quedan en este dispositivo y todas son opcionales.','Vigía adapts its questions and goals to your situation. Your answers stay on this device and all are optional.')}</p>
-  <div class="roles">${ROLES.map(r=>`<button type="button" class="role" data-r="${r[0]}" aria-pressed="${A.role===r[0]}"><b>${tt(r[1])}</b><small>${tt(r[2])}</small></button>`).join('')}</div>
-  <div class="nav"><span></span><button class="btn s" id="nx">${x('Empezar','Start')}</button></div></div>`;return}
-  if(step>gs.length){result();return}
-  const[t,l,qq]=gs[step-1];
-  app.innerHTML=`<div class="card">${bar()}<h2>${tt(t)}</h2><p class="lead">${tt(l)}</p>`+qq.map(([id,lb,ty,h,op])=>{
-    const v=A[id]??'',hh=h?`<span class="h">${tt(h)}</span>`:'';
-    if(ty==='c')return `<label class="chk"><input type="checkbox" data-id="${id}"${A[id]?' checked':''}><span>${tt(lb)}</span></label>`;
-    if(ty==='s')return `<label for="${id}">${tt(lb)}${hh}</label><select id="${id}" data-id="${id}">${op[LG].map((o,i)=>`<option value="${i}"${+v===i?' selected':''}>${o}</option>`).join('')}</select>`;
-    return `<label for="${id}">${tt(lb)}${hh}</label><input id="${id}" data-id="${id}" type="number" inputmode="decimal" min="0" value="${v}" placeholder="${ty==='p'?x('0 a 100','0 to 100'):'0'}">${ty==='m'?`<div class="fm" id="f_${id}">${v?money(v):''}</div>`:''}`}).join('')+
-  `<div class="nav"><button class="btn" id="bk">${x('Atrás','Back')}</button><button class="btn s" id="nx">${step===gs.length?x('Ver mi radar','See my radar'):x('Siguiente','Next')}</button></div></div>`}
-app.addEventListener('click',e=>{
-  const r=e.target.closest('[data-r]');if(r){A.role=r.dataset.r;save();render()}
-  if(e.target.id==='nx'){step++;render();scrollTo(0,0)}
-  if(e.target.id==='bk'){step--;render();scrollTo(0,0)}
-  const h=e.target.closest('[data-h]');if(h){hz=+h.dataset.h;result()}
-  if(e.target.id==='edit'){step=1;render()}
-  if(e.target.id==='rst'&&confirm(x('¿Borrar todas tus respuestas de este dispositivo?','Delete all your answers from this device?'))){A={role:'emp',mon:0};save();step=0;render()}
-  if(e.target.id==='svr')saveReading();
-  if(e.target.id==='prt')print();
-  if(e.target.id==='cp'){const o=$('po'),b=e.target;o.select();(navigator.clipboard?navigator.clipboard.writeText(o.value):Promise.reject()).catch(()=>document.execCommand('copy'));b.textContent=x('Copiado','Copied');setTimeout(()=>b.textContent=x('Copiar prompt','Copy prompt'),1500)}
-});
-$('hd').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){LG=b.dataset.l==='en'?1:0;ls.set('vigia-lang',b.dataset.l);render()}});
-app.addEventListener('input',e=>{
-  const p=e.target.dataset.p;if(p){P[p]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;buildPrompt();return}
-  const id=e.target.dataset.id;if(!id)return;
-  A[id]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;save();
-  const f=$('f_'+id);if(f)f.textContent=A[id]?money(A[id]):''});
+const np=(D,r,p)=>{r=r/1200;if(p<=0)return Infinity;if(!r)return D/p;return p<=D*r?Infinity:-Math.log(1-r*D/p)/Math.log(1+r)};
 
-// Proyección mensual en dinero de hoy (tasas reales simples)
 function proj(n){
   const INF=.05,rm=.04/12,rv=.015/12,rd=Math.max(0,g('tde')-INF*100)/1200,rh=Math.max(0,g('tHi')-INF*100)/1200;
-  let L=g('efe')+g('fsa'),M=g('mer'),V=g('inm'),H=g('hip'),D=g('deu');
+  let L=g('efe')+g('fsa'),M=g('mer'),V=g('inm'),Hh=g('hip'),D=g('deu');
   const gas=g('gas'),ess=g('ess')||.75*gas,pas=g('pas')+g('arr'),tgt=6*ess;
   for(let i=0;i<n;i++){
-    const cD=D>0?Math.min(g('cuo'),D*(1+rd)):0,cH=H>0?Math.min(g('cuoH'),H*(1+rh)):0;
-    D=Math.max(0,D*(1+rd)-cD);H=Math.max(0,H*(1+rh)-cH);
+    const cD=D>0?Math.min(g('cuo'),D*(1+rd)):0,cH=Hh>0?Math.min(g('cuoH'),Hh*(1+rh)):0;
+    D=Math.max(0,D*(1+rd)-cD);Hh=Math.max(0,Hh*(1+rh)-cH);
     const s=g('ing')+pas-gas-cD-cH-g('ten');
     if(s>=0){const a=Math.max(0,Math.min(s,tgt-L));L+=a;M+=s-a}else{const t=Math.min(L,-s);L-=t;M=Math.max(0,M-(-s-t))}
     M*=1+rm;V*=1+rv}
-  return{L,M,V,H,D,n}}
+  return{L,M,V,H:Hh,D,n}}
 function met(S){
   const gas=g('gas'),ess=g('ess')||.75*gas,pas=g('pas')+g('arr'),cD=S.D>0?g('cuo'):0,cH=S.H>0?g('cuoH'):0,ten=g('ten');
   return{gas,ess,pas,cD,cH,ten,burn:Math.max(0,gas+cD+cH+ten-pas),liq:S.L+.85*S.M,ing:g('ing'),cash:S.L,tot:g('ing')+pas,fix:cD+cH+ten,eq:Math.max(0,S.V-S.H),T:TGT[A.role]}}
+function C(){const S=proj(0),m=met(S),sur=m.tot-m.gas-m.fix,mos=m.burn>0?m.liq/m.burn:99;return{S,m,sur,mos,T:m.T,gap:Math.max(0,m.T*m.burn-m.liq),ing:g('ing')}}
 function axes(S){
   const m=met(S),o=[],ad=(k,v)=>o.push([k,tt(AXL[k]),Math.round(cl(v))]);
   if(m.gas>0)ad('aut',m.burn>0?m.liq/m.burn/m.T*100:100);
@@ -211,71 +242,529 @@ function scen(S){
     x(`Sus costos fijos son ${money(f)} al mes y tu efectivo los cubre ${mo(r)}. Tu deuda es ${Math.round(ltv*100)}% del valor.`,`Their fixed costs are ${money(f)} a month and your cash covers them for ${mo(r)}. Your debt is ${Math.round(ltv*100)}% of value.`),r<3||ltv>.7?2:r<6||ltv>.5?1:0,ltv>.5?x('Una deuda alta sobre el inmueble deja poco margen si el precio baja.','High debt on the property leaves little room if prices fall.'):x('Mantén un fondo propio para vacancias y reparaciones.','Keep your own fund for vacancies and repairs.'))}
   return o}
 function radar(now,hzv){
-  const n=hzv.length,R=105,C=170,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+Math.cos(a)*R*v/100,C+Math.sin(a)*R*v/100]};
+  const n=hzv.length,R=105,Cc=170,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[Cc+Math.cos(a)*R*v/100,Cc+Math.sin(a)*R*v/100]};
   const poly=arr=>arr.map((a,i)=>pt(i,a[2]).map(v=>v.toFixed(1)).join(',')).join(' ');
   let s=`<svg class="rad" viewBox="0 0 340 340" role="img" aria-label="Radar"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B7BF4"/><stop offset="1" stop-color="#7A4EE1"/></linearGradient></defs>`;
   [25,50,75,100].forEach(v=>s+=`<polygon points="${hzv.map((_,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="#E2E4F0"/>`);
-  hzv.forEach((a,i)=>{const[X,Y]=pt(i,100),[lx,ly]=pt(i,122);s+=`<line x1="${C}" y1="${C}" x2="${X}" y2="${Y}" stroke="#E2E4F0"/><text x="${lx}" y="${ly}" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="#6A6E8E">${a[1]}</text>`});
+  hzv.forEach((a,i)=>{const[X,Y]=pt(i,100),[lx,ly]=pt(i,122);s+=`<line x1="${Cc}" y1="${Cc}" x2="${X}" y2="${Y}" stroke="#E2E4F0"/><text x="${lx}" y="${ly}" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="#6A6E8E">${a[1]}</text>`});
   if(hz>0)s+=`<polygon points="${poly(now)}" fill="none" stroke="#6A6E8E" stroke-dasharray="4 3"/>`;
   return s+`<polygon points="${poly(hzv)}" fill="url(#gr)" fill-opacity=".28" stroke="#5B63EA" stroke-width="2"/></svg>`}
 
-// ---- Prompts: se arman en este dispositivo; Vigía no envía nada a ningún sitio ----
-const TOP=[
-[['CDT, renta fija y liquidez','Term deposits, fixed income and liquidity'],['¿Cómo decido entre dejar mi dinero en una cuenta líquida, un CDT u otra renta fija según el plazo en que lo necesite? ¿Cómo calculo el rendimiento real después de inflación e impuestos?','How do I choose between a liquid account, a term deposit or other fixed income depending on when I need the money? How do I calculate the real return after inflation and taxes?']],
-[['Ahorrar para una meta (estudios)','Saving for a goal (education)'],['Quiero ahorrar para una meta con fecha, por ejemplo estudios. ¿Cómo calculo cuánto aportar al mes, en qué tipo de instrumentos según el plazo y cómo ajusto por inflación?','I want to save for a dated goal, such as education. How do I calculate the monthly contribution, which instrument types fit the timeline, and how do I adjust for inflation?']],
-[['Préstamo para un inmueble que genere renta','Loan for an income-producing property'],['Evalúo un crédito para un bien raíz que genere renta. ¿Qué cuentas debo hacer (renta frente a cuota, impuestos, seguros, vacancia, tasa frente a rendimiento) y en qué condiciones NO debería hacerlo?','I am evaluating a loan for a rental property. What math should I do (rent vs. payment, taxes, insurance, vacancy, rate vs. return) and under what conditions should I NOT do it?']],
-[['Aumentar mis habilidades e ingresos','Growing my skills and income'],['¿Cómo identifico qué habilidades aumentan los ingresos en mi sector, cómo las aprendo con un plan de 6 a 12 meses y cómo las convierto en más ingreso?','How do I identify which skills raise income in my field, learn them with a 6 to 12 month plan, and turn them into more income?']],
-[['Ocio gratuito mientras pago deudas','Free leisure while paying off debt'],['Tengo deudas y quiero seguir descansando sin gastar. ¿Qué actividades gratuitas o muy baratas me sugieres y cómo armo una rutina que no afecte mi plan?','I have debt and want to keep resting without spending. Which free or very cheap activities do you suggest, and how do I build a routine that does not hurt my plan?']],
-[['Qué hacer con un ingreso extra','What to do with extra income'],['Voy a recibir un ingreso extraordinario (prima, bono, herencia o premio). ¿Cómo lo asigno por escrito entre colchón, deuda, inversión y disfrute, y qué regla me evita gastarlo todo?','I will receive extra income (bonus, inheritance or prize). How do I allocate it in writing between cushion, debt, investing and enjoyment, and what rule stops me from spending it all?']],
-[['Evaluar una oportunidad','Evaluating an opportunity'],['Me presentaron una oportunidad de negocio o inversión. ¿Qué preguntas debo hacer para saber si me conviene, cómo detecto señales de fraude y cuánto de mi colchón puedo arriesgar?','I was offered a business or investment opportunity. What should I ask to know if it suits me, how do I spot fraud signs, and how much of my cushion can I risk?']],
-[['Hablar de dinero con mi pareja','Talking about money with my partner'],['Quiero hablar de dinero con mi pareja. ¿Cómo estructuro la conversación (metas, aportes, cuentas, qué pasa si nos separamos) sin que se convierta en una pelea?','I want to talk about money with my partner. How do I structure the conversation (goals, contributions, accounts, what happens if we separate) without it becoming a fight?']]];
-const rg=(v,cuts,lab)=>{const i=cuts.findIndex(c=>v<c);return tt(lab[i<0?cuts.length:i])};
-function buildPrompt(){
-  const o=$('po');if(!o)return;
-  const S=proj(0),m=met(S),a=axes(S).sort((p,q)=>p[2]-q[2]),mos=m.burn>0?m.liq/m.burn:99,dti=m.fix/(m.tot||1)*100;
-  const role=tt(ROLES.find(r=>r[0]===A.role)[1]);
-  const L=[x('Actúa como un educador financiero. Quiero entender MÉTODOS y criterios, no recibir recomendaciones de productos ni de entidades concretas. Explica riesgos, costos, plazos y cómo verificar la información. Si mencionas tasas, normas o precios, indica la fecha y la fuente, y avísame cuando algo pueda haber cambiado.','Act as a financial educator. I want to understand METHODS and criteria, not recommendations of specific products or institutions. Explain risks, costs, time horizons and how to verify information. If you mention rates, rules or prices, give the date and source, and warn me when something may have changed.'),'',
-   x('Mi situación (en rangos, sin cifras exactas):','My situation (in ranges, no exact figures):'),
-   `- ${x('Perfil','Profile')}: ${role}`,
-   `- ${x('Colchón de emergencia','Emergency cushion')}: ${rg(mos,[1,3,6,12],[['menos de 1 mes','less than 1 month'],['1 a 3 meses','1 to 3 months'],['3 a 6 meses','3 to 6 months'],['6 a 12 meses','6 to 12 months'],['más de 12 meses','more than 12 months']])}`,
-   `- ${x('Peso de las deudas sobre mi ingreso','Debt load relative to income')}: ${rg(dti,[10,25,40],[['bajo (menos de 10%)','low (under 10%)'],['moderado (10 a 25%)','moderate (10 to 25%)'],['alto (25 a 40%)','high (25 to 40%)'],['muy alto (más de 40%)','very high (over 40%)']])}`,
-   `- ${x('Dependencia de una sola fuente de ingreso','Dependence on a single income source')}: ${A.fue===undefined||A.fue===''?x('sin dato','no data'):rg(g('fue'),[50,80],[['baja','low'],['media','medium'],['alta','high']])}`,
-   `- ${x('Bienes raíces','Real estate')}: ${g('inm')>0?x('sí','yes'):'no'}`,
-   `- ${x('Personas que dependen de mí','People who depend on me')}: ${g('dep')}`];
-  if(a.length)L.push(`- ${x('Mis puntos más débiles','My weakest areas')}: ${a.slice(0,2).map(v=>v[1]).join(', ')}`);
-  if(P.e)L.push(`- ${x('Cifras exactas','Exact figures')} (${CUR()}): ${x('ingreso','income')} ${g('ing')}, ${x('gastos','expenses')} ${g('gas')}, ${x('efectivo','cash')} ${g('efe')}, ${x('inversiones','investments')} ${g('mer')}, ${x('deudas','debt')} ${g('deu')}, ${x('cuota','payment')} ${g('cuo')}`);
-  if(P.n.trim())L.push(`- ${x('Nombre','Name')}: ${P.n.trim()}`);
-  L.push('',`${x('Tema','Topic')}: ${tt(TOP[P.t][1])}`);
-  if(P.q.trim())L.push('',`${x('Mi contexto o pregunta','My context or question')}: ${P.q.trim()}`);
-  L.push('',x('Termina con: 1) tres pasos concretos y ordenados, 2) las preguntas que debería hacerme antes de decidir y 3) los errores más comunes. Recuerda que no eres un asesor autorizado y que debo contrastar con un profesional o una fuente oficial de mi país. Responde en español.','End with: 1) three concrete, ordered steps, 2) the questions I should ask myself before deciding, and 3) the most common mistakes. Remember you are not a licensed advisor and I must check with a professional or an official source in my country. Answer in English.'));
-  o.value=L.join('\n')}
-const readH=()=>{try{return JSON.parse(ls.get('vigia-h')||'[]')}catch(e){return[]}};
-let last=null;
-function result(){
-  const S0=proj(0),S=proj(HZ[hz][0]),now=axes(S0),a=axes(S),avg=v=>v.length?Math.round(v.reduce((s,r)=>s+r[2],0)/v.length):0,o=avg(a);
-  const lab=o<40?x('Frágil','Fragile'):o<65?x('En construcción','Under construction'):o<85?x('Sólida','Solid'):x('Muy sólida','Very solid'),col=v=>v<40?'var(--bad)':v<65?'var(--warn)':'var(--ok)';
-  const sc=scen(S).sort((p,q)=>q.sev-p.sev),H=readH(),prev=H[H.length-1],hl=tt(HZ[hz][1]);last={o:avg(now),ax:Object.fromEntries(now.map(v=>[v[0],v[2]]))};
-  app.innerHTML=`<div class="card">${bar()}<div class="score"><div class="big">${o}</div><div><h2>${lab}</h2><p class="lead" style="margin:0">${hz===0?x('Tu resistencia hoy','Your resilience today'):x('Tu resistencia en '+hl+' si mantienes tus hábitos','Your resilience in '+hl+' if you keep your habits')}${prev?x(`. Última lectura (${prev.d}): ${prev.o}`,`. Last reading (${prev.d}): ${prev.o}`):''}</p></div></div>
-  <div class="tabs" role="group">${HZ.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hz}">${tt(h[1])}</button>`).join('')}</div>
-  ${a.length?radar(now,a):`<p class="lead">${x('Completa algunas respuestas para ver tu radar.','Answer a few questions to see your radar.')}</p>`}
-  <div>${a.map(v=>`<div class="ax"><span>${v[1]}</span><i><b style="width:${v[2]}%;background:${col(v[2])}"></b></i><span>${v[2]}</span></div>`).join('')}</div>
-  <p class="note">${x('Línea punteada: hoy. Área de color: '+hl.toLowerCase()+'. La proyección usa dinero de hoy, rendimiento real de 4% anual en inversiones y 1,5% en inmuebles, y supone que tus ingresos y gastos no cambian.','Dotted line: today. Colored area: '+hl.toLowerCase()+'. The projection uses today\'s money, a 4% real annual return on investments and 1.5% on property, and assumes your income and expenses do not change.')}</p></div>
-  <div class="card"><h2>${x('Pruebas de estrés · ','Stress tests · ')}${hl}</h2><p class="lead">${x('Qué pasaría con tu situación proyectada si algo sale mal, con una palanca para mejorarla.','What would happen to your projected situation if something goes wrong, with a lever to improve it.')}</p>
-  ${sc.map(v=>`<div class="sc ${['','w','b'][v.sev]}"><h3>${v.t}</h3><p>${v.r}</p><p class="l">${v.l}</p></div>`).join('')||`<p class="lead">${x('Aún faltan datos para simular escenarios.','More data is needed to simulate scenarios.')}</p>`}</div>
-  <div class="card no-print"><h2>${x('Prompts para tu IA','Prompts for your AI')}</h2>
-  <div class="priv">${x('El prompt se arma aquí, en tu dispositivo. Vigía no envía nada a ninguna IA ni a ningún servidor: tú lo copias y lo pegas donde quieras.','The prompt is built here, on your device. Vigía sends nothing to any AI or server: you copy it and paste it wherever you like.')}</div>
-  <label for="pt">${x('Tema','Topic')}</label><select id="pt" data-p="t">${TOP.map((tp,i)=>`<option value="${i}"${i===+P.t?' selected':''}>${tt(tp[0])}</option>`).join('')}</select>
-  <label for="pq">${x('Tu pregunta o contexto (opcional)','Your question or context (optional)')}<span class="h">${x('Escríbelo con tus palabras. Evita datos como números de cuenta o documentos.','Write it in your own words. Avoid details like account or ID numbers.')}</span></label><textarea id="pq" data-p="q" rows="3">${esc(P.q)}</textarea>
-  <label for="pn">${x('Tu nombre (opcional)','Your name (optional)')}</label><input id="pn" data-p="n" value="${esc(P.n)}" autocomplete="off">
-  <label class="chk"><input type="checkbox" data-p="e"${P.e?' checked':''}><span>${x('Incluir mis cifras exactas','Include my exact figures')}<span class="h warn">${x('Por defecto solo van rangos. Las cifras exactas saldrán de Vigía en cuanto las pegues en tu IA.','By default only ranges are included. Exact figures will leave Vigía once you paste them into your AI.')}</span></span></label>
-  <label for="po">${x('Tu prompt (puedes editarlo)','Your prompt (you can edit it)')}</label><textarea id="po" rows="14"></textarea>
-  <div class="acts" style="margin-top:10px"><button class="btn s" id="cp">${x('Copiar prompt','Copy prompt')}</button></div></div>
-  <div class="card no-print"><div class="acts"><button class="btn s" id="svr">${x('Guardar esta lectura','Save this reading')}</button><button class="btn" id="edit">${x('Editar respuestas','Edit answers')}</button><button class="btn" id="prt">${x('Imprimir','Print')}</button><button class="btn" id="rst">${x('Borrar todo','Delete all')}</button></div>
-  <p class="note" style="margin-top:12px">${x('Vigía es una herramienta de planificación y no reemplaza a un asesor financiero, legal o de salud. No recomienda productos ni entidades. Repite la lectura cada 3 o 6 meses para ver tu avance.','Vigía is a planning tool and does not replace a financial, legal or health advisor. It does not recommend products or institutions. Repeat the reading every 3 to 6 months to track progress.')}</p></div>`;
-  buildPrompt()}
-function saveReading(){const H=readH();H.push({d:new Date().toISOString().slice(0,10),o:last.o,ax:last.ax});ls.set('vigia-h',JSON.stringify(H.slice(-12)));const b=$('svr');b.textContent=x('Guardado','Saved');setTimeout(()=>b.textContent=x('Guardar esta lectura','Save this reading'),1500)}
+// ===================== COACH DIALOGUE TREE =====================
+const chipsMain=()=>[
+  [x('¿Cómo voy en general?','How am I overall?'),'sit'],
+  [x('Mi colchón','My cushion'),'col'],
+  [x('Mis deudas','My debt'),'deu'],
+  [x('Inversiones','Investing'),'inv'],
+  [x('Proteger a mi familia','Protect my family'),'pro'],
+  [x('Hablar con mi pareja','Talk to my partner'),'par'],
+  [x('Ver todos los temas','See all topics'),'menu']
+];
+
+const INT=[
+{id:'sit',t:['¿Cómo voy en general?','How am I overall?'],k:['como voy','diagnostico','resumen','how am i','summary','situacion'],f(c){
+  const a=axes(c.S).sort((p,q)=>p[2]-q[2]);
+  if(!a.length)return{t:x('Completa el cuestionario y vuelve. Necesito tus datos para mirar contigo.','Complete the questionnaire and come back. I need your data to look at this with you.'),c:chipsMain()};
+  const w=a[0],b=a[a.length-1],avg=Math.round(a.reduce((s,r)=>s+r[2],0)/a.length);
+  return{t:[
+    x('Gracias por preguntar. Preguntarse "¿cómo voy?" ya es empezar a ordenar.','Thanks for asking. Asking "how am I doing?" is already starting to organize.'),
+    x('No es un examen. Es un mapa. Y los mapas sirven aunque el terreno sea difícil.','Not a test. A map. And maps help even when the terrain is hard.'),
+    x(`Radar: ${avg} de 100. Lo más sólido: ${b[1]} (${b[2]}). Lo que más te ayudaría a dormir mejor: ${w[1]} (${w[2]}).`,`Radar: ${avg} out of 100. Strongest: ${b[1]} (${b[2]}). What would help you sleep better: ${w[1]} (${w[2]}).`),
+    c.sur>0?x(`Una sola cosa este mes: aparta ${money(c.sur*.3)} al colchón el mismo día que te pagan.`,`One thing this month: move ${money(c.sur*.3)} to your cushion on payday.`):x(`Una sola cosa este mes: identifica UN gasto no esencial que puedas pausar 30 días. Cerrar la brecha de ${money(-c.sur)} al mes es el primer paso.`,`One thing this month: identify ONE non-essential expense to pause for 30 days. Closing the ${money(-c.sur)} monthly gap is the first step.`),
+    x('¿Lo intentas?','Will you try it?')
+  ].join('\n\n'),c:[[x(`Hablemos de ${w[1].toLowerCase()}`,`Let's talk about ${w[1].toLowerCase()}`),w[0]],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'col',t:['Mi colchón','My cushion'],k:['colchon','emergencia','fondo de emergencia','cushion','emergency','rainy'],f(c){
+  return{t:[
+    x('Lo primero que necesitas saber: un colchón no es ahorro, es seguro. Es lo que evita que una mala racha se vuelva una deuda cara.','The first thing to know: a cushion is not savings, it is insurance. It stops a bad streak from becoming expensive debt.'),
+    x('Y un colchón no se mide en dinero, se mide en meses de vida.','And a cushion is not measured in money, it is measured in months of life.'),
+    x(`Hoy tu colchón cubre ${mo(c.mos)} y tu meta es de ${c.T} meses (${money(c.T*c.m.burn)}).`, `Today your cushion covers ${mo(c.mos)} and your goal is ${c.T} months (${money(c.T*c.m.burn)}).`),
+    c.gap<=0?x('Ya llegaste a la meta. El reto ahora es no gastarlo y mantenerlo en una cuenta líquida aparte.','You reached the goal. The challenge now is not spending it: keep it in a separate liquid account.'):
+      c.sur>0?x(`Te faltan ${money(c.gap)}. Si apartas ${money(c.sur*.5)} al mes (la mitad de tu margen), lo logras en ${mo(c.gap/(c.sur*.5))}.`,`You are ${money(c.gap)} short. Setting aside ${money(c.sur*.5)} a month (half your margin) gets you there in ${mo(c.gap/(c.sur*.5))}.`):
+      x(`Hoy tu margen mensual es ${money(c.sur)}. Sin margen no hay colchón: primero hay que liberar flujo.`,`Today your monthly margin is ${money(c.sur)}. No margin, no cushion: free up cash flow first.`),
+    c.gap>0&&c.sur>0?x(`Este mes, la tarea es una: aparta ${money(c.sur*.5)} el día que te pagan. No mañana, ese mismo día.`,`This month, one task: set aside ${money(c.sur*.5)} on payday. Not tomorrow — that day.`):x('La tarea es una: mide cuánto sale de verdad cada mes. Solo ver los números ya cambia decisiones.','One task: measure what really leaves each month. Just seeing the numbers already changes decisions.'),
+    x('¿Puedes hacerlo?','Can you do it?')
+  ].join('\n\n'),c:[[x('¿Dónde lo guardo?','Where do I keep it?'),'col-where'],[x('Mis deudas','My debt'),'deu'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'col-where',t:['¿Dónde guardo el colchón?','Where to keep the cushion?'],f(c){
+  return{t:[
+    x('El colchón no es para rendir, es para estar disponible. Reglas simples:','The cushion is not for returns, it is for availability. Simple rules:'),
+    x('• Cuenta separada de la del día a día. Si está mezclado, se gasta.\n• Que puedas retirar el mismo día o al día siguiente.\n• Que rinda algo frente a la inflación, aunque sea poco.\n• Que no tenga penalidad por retiro.\n• Nada de acciones, cripto o plazos largos: el colchón no se arriesga.','• An account separate from everyday money. If it is mixed in, it gets spent.\n• Same-day or next-day withdrawal.\n• It should earn something against inflation, even if little.\n• No withdrawal penalty.\n• Nothing in stocks, crypto or long terms: the cushion is not at risk.'),
+    x('No te digo banco ni producto: eso depende de tu país. Pregúntale a tu banco por una cuenta de ahorro "programado" o un fondo de liquidez diaria regulado.','I am not naming a bank or product: that depends on your country. Ask your bank about a "programmed" savings account or a regulated daily-liquidity fund.'),
+    x('¿Averiguas esta semana cuál de tus cuentas cumple estas cinco reglas?','Will you find out this week which of your accounts meets these five rules?')
+  ].join('\n\n'),c:[[x('¿Cómo va mi colchón?','How is my cushion?'),'col'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'deu',t:['Mis deudas','My debt'],k:['deuda','deudas','tarjeta','prestamo','pagar','libranza','debt','loan','credit card'],q:['Antes de hablar de números: ¿qué es lo que más te pesa de tener esta deuda?','Before numbers: what weighs on you most about having this debt?'],o:[['No llego a fin de mes','I can\'t make it to month-end'],['Me da vergüenza','I feel ashamed'],['Siento que no avanzo','I feel stuck'],['No sé por dónde empezar','I don\'t know where to start']],f(c,o){
+  const D=g('deu'),r=g('tde'),p=g('cuo');
+  if(!D)return{t:[
+    x('No registraste deudas de consumo. Eso es una base sólida: no todos pueden decir lo mismo.','You did not list consumer debt. That is a solid base: not everyone can say the same.'),
+    x('La deuda no es buena ni mala: es una herramienta. Lo que cambia todo es para qué se usa.','Debt is not good or bad: it is a tool. What changes everything is what it is used for.'),
+    x('Hoy tu mayor riesgo no es la deuda: es no tener un colchón si algo falla.','Your biggest risk today is not debt: it is not having a cushion if something fails.'),
+    c.sur>0?x(`Una sola cosa este mes: aparta ${money(c.sur*.3)} al colchón el mismo día de pago.`,`One thing this month: move ${money(c.sur*.3)} to your cushion on payday.`):x('Una sola cosa este mes: identifica UN gasto no esencial que puedas pausar 30 días.','One thing this month: identify ONE non-essential expense to pause for 30 days.'),
+    x('¿Puedes hacerlo?','Can you do it?')
+  ].join('\n\n'),c:[[x('Hablemos del colchón','Let\'s talk cushion'),'col'],[x('Otra área','Another area'),'menu']]};
+  const acks=[
+    x('Llegar a fin de mes con deuda es agotador. No es falta de esfuerzo: el sistema está mal armado para ti.','Making it to month-end with debt is exhausting. Not a lack of effort: the system is stacked against you.'),
+    x('La vergüenza no paga deudas. Hoy no vamos a juzgar, vamos a mirar los números con calma.','Shame does not pay debt. Today we do not judge, we look at numbers calmly.'),
+    x('Sientes que no avanzas porque el mínimo de la tarjeta está diseñado para que no avances. No es tu culpa.','You feel stuck because the card minimum is designed to keep you stuck. Not your fault.'),
+    x('No saber por dónde empezar es normal. Vamos a ordenar.','Not knowing where to start is normal. Let us organize.')
+  ];
+  const t1=np(D,r,p),t2=np(D,r,p*1.5);
+  return{t:[
+    acks[o]||acks[0],
+    x('La deuda no se paga con fuerza de voluntad. Se paga con un método y con un colchón que evite volver a ella.','Debt is not paid with willpower. It is paid with a method and a cushion that keeps you from going back.'),
+    x(`Debes ${money(D)} a ${r}% anual, con cuota de ${money(p)}. Al ritmo actual terminas en ${mo(t1)}. Si subes la cuota 50% (a ${money(p*1.5)}), terminas en ${mo(t2)}.`,`You owe ${money(D)} at ${r}% annual, with a ${money(p)} payment. At the current pace you finish in ${mo(t1)}. If you raise the payment 50% (to ${money(p*1.5)}), you finish in ${mo(t2)}.`),
+    x('Esta semana, elige UNA: (a) sube la cuota 50%, (b) llama a tu banco y pide reestructurar, o (c) aparta el monto de la cuota más pequeña y págalas en avalancha.','This week, pick ONE: (a) raise the payment 50%, (b) call your bank and ask to restructure, or (c) set aside the smallest payment and use the avalanche method.'),
+    x('¿Cuál eliges? Dímela y la anotamos.','Which do you choose? Tell me and we note it.')
+  ].join('\n\n'),c:[[x('¿Qué es la avalancha?','What is the avalanche?'),'deu-aval'],[x('Hablemos del colchón','Let\'s talk cushion'),'col'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'deu-aval',t:['La avalancha','The avalanche'],f(c){
+  return{t:[
+    x('Avalancha: pagas el mínimo de todas y todo el excedente va a la de MAYOR tasa. Cuando esa muere, pasas a la siguiente.','Avalanche: pay the minimum on all, and every extra goes to the HIGHEST rate. When that one is gone, move to the next.'),
+    x('Bola de nieve: pagas primero la MÁS PEQUEÑA. Cuesta más intereses, pero te da una victoria rápida. Para muchas personas, la motivación vale más que el ahorro.','Snowball: pay the SMALLEST first. Costs more interest, but gives a fast win. For many people, motivation is worth more than the saving.'),
+    x('Ninguna es "la correcta". La correcta es la que vas a terminar.','Neither is "the right one". The right one is the one you will finish.'),
+    x('¿Cuál te suena más a ti?','Which one sounds more like you?')
+  ].join('\n\n'),c:[[x('Volver a mi deuda','Back to my debt'),'deu'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'inv',t:['Inversiones','Investing'],k:['invertir','inversion','diversific','acciones','cdt','fondos','invest','stocks','diversif','portfolio'],q:['¿En cuánto tiempo necesitarás este dinero?','When will you need this money?'],o:[['Menos de 3 años','Under 3 years'],['De 3 a 10 años','3 to 10 years'],['Más de 10 años','Over 10 years']],f(c,o){
+  const ref=[
+    x('Plazo corto: prioriza liquidez y renta fija (80 a 100%). La renta variable puede caer 30% o más en un año y no tendrías tiempo de recuperarte.','Short horizon: prioritize liquidity and fixed income (80 to 100%). Equities can fall 30% or more in a year and you would have no time to recover.'),
+    x('Plazo medio: una mezcla. Como referencia educativa, 40 a 70% en renta fija y 30 a 60% en renta variable diversificada, según cuánta caída puedas aguantar sin vender.','Medium horizon: a mix. As an educational reference, 40 to 70% fixed income and 30 to 60% diversified equities, depending on how much of a drop you can sit through.'),
+    x('Plazo largo: el tiempo reduce el riesgo de la renta variable. Como referencia educativa, 50 a 80% en renta variable diversificada (fondos amplios, varias regiones) y el resto en renta fija y activos reales.','Long horizon: time reduces equity risk. As an educational reference, 50 to 80% in diversified equities (broad funds, several regions) and the rest in fixed income and real assets.')
+  ];
+  return{t:[
+    c.gap>0?x(`Antes de invertir, una cosa: tu colchón está ${money(c.gap)} por debajo de la meta. Completarlo primero te evita vender en mal momento.`,`Before investing, one thing: your cushion is ${money(c.gap)} below goal. Completing it first keeps you from selling at a bad time.`):x('Tu colchón está completo. Puedes invertir sin comprometer tu seguridad.','Your cushion is complete. You can invest without compromising your security.'),
+    x('Invertir no es apostar. Es elegir dónde puede crecer tu dinero y cuánto riesgo puedes dormir con él.','Investing is not gambling. It is choosing where your money can grow and how much risk you can sleep with.'),
+    ref[o],
+    x('Una sola cosa esta semana: escribe en una hoja tres categorías: "lo que necesito pronto", "lo que puedo esperar 5 años" y "lo que no tocaría en 10". Esa es tu primera diversificación real.','One thing this week: write on a page three categories: "what I need soon", "what I can wait 5 years for" and "what I would not touch for 10". That is your first real diversification.'),
+    x('¿Lo escribes?','Will you write it?')
+  ].join('\n\n'),c:[[x('Largo plazo y libertad','Long term and freedom'),'ret'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'pas',t:['Ingresos que no dependan de mi empleo','Income that doesn\'t depend on my job'],k:['pasivo','no dependa','independencia','renta extra','ingresos extra','passive','side income','not depend'],q:['¿Con qué cuentas hoy?','What do you have today?'],o:[['Tengo capital para invertir','I have capital to invest'],['Tengo poco capital, pero sí tiempo','Little capital, but time']],f(c,o){
+  const b=Math.max(0,c.m.gas+c.m.fix-c.m.pas);
+  return{t:[
+    b>0?x(`Hoy tus gastos y cuotas superan tus ingresos no laborales en ${money(b)} al mes. Para cubrir esa brecha solo con inversiones, con un rendimiento real de 4% anual, necesitarías cerca de ${money(b*300)}.`,`Today your expenses and payments exceed your non-work income by ${money(b)} a month. To cover that gap with investments alone, at a 4% real annual return, you would need about ${money(b*300)}.`):x('Tus ingresos no laborales ya cubren tus gastos y cuotas. Tu reto es protegerlos y hacerlos crecer.','Your non-work income already covers your expenses and payments. Your challenge is protecting and growing it.'),
+    o===0?x('Con capital, la vía más realista suele ser renta de inmuebles o fondos inmobiliarios que reparten arriendos, y renta fija escalonada para tener flujo periódico.','With capital, the most realistic route is usually rental property or real estate funds that distribute rent, plus laddered fixed income for periodic cash flow.'):
+      x('Sin capital grande pero con tiempo, la vía más realista es un servicio con clientes recurrentes. Es el puente más honesto desde un empleo: empiezas con un cliente, sin renunciar a tu trabajo.','With more time than capital, the most realistic route is a service with recurring clients. It is the most honest bridge from a job: start with one client, keep your job.'),
+    x('Ojo: el ingreso pasivo sin capital ni trabajo casi siempre es fraude o un esquema que se sostiene reclutando gente. No existe la gallina de los huevos de oro.','Careful: passive income with no capital and no work is almost always fraud or a recruiting scheme. There is no goose that lays golden eggs.'),
+    x('Esta semana, elige UNA: (a) escribe la lista de 5 personas que podrían pagarte algo que ya sabes hacer, o (b) averigua cuánto renta un inmueble pequeño en tu zona.','This week, pick ONE: (a) write the list of 5 people who could pay you for something you already know how to do, or (b) find out how much a small property rents for in your area.'),
+    x('¿Cuál eliges?','Which do you choose?')
+  ].join('\n\n'),c:[[x('Subir ingresos con habilidades','Raise income with skills'),'hab'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'viv',t:['¿Comprar vivienda o arrendar?','Buy a home or rent?'],k:['casa','vivienda','comprar','arrendar','arriendo','finca','inmueble','apartamento','house','buy','rent','property','home'],q:['¿En qué punto estás?','Where are you?'],o:[['Tengo la inicial y mi colchón completo','I have the down payment and a full cushion'],['Aún no tengo la inicial','I do not have the down payment yet']],f(c,o){
+  return{t:[
+    o===0?x('Con la inicial y el colchón completos, puedes comprar si pasas estas pruebas.','With the down payment and cushion complete, you can buy if you pass these tests.'):x('Sin la inicial, endeudarte para completarla suele ser mala idea. Ahorra primero; mientras tanto, arrendar e invertir la diferencia es una estrategia válida.','Without the down payment, borrowing to complete it is usually a bad idea. Save first; meanwhile, renting and investing the difference is a valid strategy.'),
+    x(`• Cuota: no debería pasar de un tercio de tu ingreso (para ti, cerca de ${money(c.ing/3)}).\n• Precio frente a arriendo: si el precio dividido entre el arriendo anual supera unas 20 veces, comprar suele costar más que arrendar.\n• Tasa: si el crédito cuesta más de lo que rendiría ese dinero invertido, cada año pierdes.\n• Plazo: con los costos de comprar y vender, conviene quedarte 5 a 7 años o más.\n• Colchón: después de la inicial y los gastos de compra, debes seguir con tus ${c.T} meses.`,`• Payment: should not exceed a third of your income (about ${money(c.ing/3)} for you).\n• Price vs. rent: if price divided by annual rent is above about 20, buying usually costs more than renting.\n• Rate: if the loan costs more than that money would earn invested, you lose each year.\n• Horizon: with buying and selling costs, plan to stay 5 to 7 years or more.\n• Cushion: after down payment and closing costs you must still hold your ${c.T} months.`),
+    x('Si es para renta: la renta neta (tras vacancia, impuestos y administración) debe cubrir la cuota con margen, y debes tener 3 a 6 meses de cuotas en caja.','If it is for rental income: net rent (after vacancy, taxes and management) must cover the payment with room, and you need 3 to 6 months of payments in cash.'),
+    x('Esta semana, una sola tarea: busca 3 anuncios de arriendo parecidos al lugar donde querrías vivir y anota el precio promedio.','This week, one task: find 3 rental listings similar to where you would like to live and note the average price.'),
+    x('¿Lo haces?','Will you do it?')
+  ].join('\n\n'),c:[[x('Otra área','Another area'),'menu']]};
+}},
+{id:'meta',t:['Ahorrar para una meta','Saving for a goal'],k:['meta','ahorrar para','estudio','universidad','carro','viaje','goal','save for','college','tuition'],q:['¿En cuánto tiempo la necesitas?','When do you need it?'],o:[['En 1 año','In 1 year'],['En 3 años','In 3 years'],['En 5 años o más','In 5 years or more']],f(c,o){
+  const y=[1,3,5][o],a=Math.max(0,c.sur*.5);
+  return{t:[
+    a>0?x(`Con ${money(a)} al mes (la mitad de tu margen) ahorrarías unos ${money(a*12*y)} en ${y} año(s), sin contar rendimientos.`,`With ${money(a)} a month (half your margin) you would save about ${money(a*12*y)} in ${y} year(s), before returns.`):x('Hoy no tienes margen para una meta nueva: primero hay que liberar flujo mensual.','No margin for a new goal today: free up monthly cash flow first.'),
+    [x('Para 1 año: cuenta líquida o renta fija de plazo corto. No arriesgues este dinero.','For 1 year: liquid account or short fixed income. Do not risk this money.'),x('Para 3 años: renta fija escalonada, con vencimientos cerca de la fecha de la meta.','For 3 years: laddered fixed income with maturities near the goal date.'),x('Para 5 años o más: una mezcla, con una parte en renta variable diversificada que vas reduciendo al acercarte a la fecha.','For 5 years or more: a mix, with part in diversified equities that you reduce as the date nears.')][o],
+    x('Esta semana, una sola tarea: escribe el costo de la meta con fecha. Y el mes en el que empiezas a apartar.','This week, one task: write the cost of the goal with a date. And the month you start setting money aside.'),
+    x('¿La escribes?','Will you write it?')
+  ].join('\n\n'),c:[[x('Inversiones','Investing'),'inv'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'oci',t:['Cuánto gastar en ocio','How much to spend on leisure'],k:['ocio','fiesta','diversion','salir','vacaciones','paseo','leisure','fun','party','vacation','going out'],f(c){
+  const hd=g('deu')>c.ing*3||c.m.fix/(c.m.tot||1)>.25;
+  return{t:[
+    hd?x('Con tus deudas actuales, lo mejor es un ocio que no cueste: deporte al aire libre, caminatas, juegos de mesa, lectura, música, voluntariado, reuniones en casa.','With your current debt, the best choice is leisure that costs nothing: outdoor sports, walks, board games, reading, music, volunteering, get-togethers at home.'):x(`Un punto de partida: entre 5% y 10% de tu ingreso, es decir, de ${money(c.ing*.05)} a ${money(c.ing*.1)} al mes.`,`A starting point: 5% to 10% of your income, meaning ${money(c.ing*.05)} to ${money(c.ing*.1)} a month.`),
+    x('Descansar es parte del plan. Lo que no es parte del plan es descansar con dinero que hoy necesita otra cosa.','Resting is part of the plan. What is not part of the plan is resting with money that is needed elsewhere right now.'),
+    x('Esta semana, una sola tarea: elige UNA actividad gratuita que te guste y ponla en el calendario. No es "no gastar": es reemplazar.','This week, one task: pick ONE free activity you enjoy and put it on the calendar. It is not "not spending": it is replacing.'),
+    x('¿Cuál eliges?','Which one do you choose?')
+  ].join('\n\n'),c:[[x('Mis deudas','My debt'),'deu'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'ext',t:['Recibí dinero extra','I received extra money'],k:['extra','bono','prima','herencia','premio','loteria','bonus','inherit','prize','windfall','lottery'],f(c){
+  return{t:[
+    x('Regla de oro: todo ingreso extraordinario se asigna por escrito en los siguientes 7 días, antes de gastarlo.','Golden rule: all extra income gets a written plan within 7 days, before spending any of it.'),
+    x(`Orden sugerido:\n${c.gap>0?`• Colchón: te faltan ${money(c.gap)}.\n`:''}${g('deu')>0?`• Deuda cara: debes ${money(g('deu'))}.\n`:''}• Inversión para tus metas de largo plazo.\n• Disfrute: reserva cerca de 10% para algo que recuerdes. Así evitas la tentación de gastarlo todo.`,`Suggested order:\n${c.gap>0?`• Cushion: you are ${money(c.gap)} short.\n`:''}${g('deu')>0?`• Expensive debt: you owe ${money(g('deu'))}.\n`:''}• Investing toward long-term goals.\n• Enjoyment: reserve about 10% for something memorable. It removes the temptation to spend it all.`),
+    x('Y si aparece una oportunidad junto al dinero, espera al menos una semana antes de decidir. Las buenas oportunidades no se van por esperar 7 días, pero sí las malas.','And if an opportunity shows up alongside the money, wait at least a week before deciding. Good opportunities do not leave because of 7 days, but bad ones do.'),
+    x('¿Harás la lista esta semana?','Will you make the list this week?')
+  ].join('\n\n'),c:[[x('Evaluar una oportunidad','Evaluate an opportunity'),'opo'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'par',t:['Hablar de dinero con mi pareja','Talk money with my partner'],k:['pareja','esposo','esposa','novio','novia','partner','spouse','husband','wife'],f(){
+  return{t:[
+    x('Hablar de dinero en pareja protege tanto la relación como lo que ya construyeron.','Talking about money as a couple protects both the relationship and what you have already built.'),
+    x('Un modelo no es mejor que otro: elijan el que ambos entiendan.\n• Todo compartido: cuenta común para todo.\n• Separado: gastos comunes divididos según el ingreso de cada uno.\n• Mixto: cuenta común para lo esencial y un bolsillo personal para cada uno.','No model is better than another: choose the one you both understand.\n• Fully shared: a joint account for everything.\n• Separate: shared costs split by each income.\n• Mixed: a joint account for essentials and a personal pocket for each.'),
+    x('Preguntas para la conversación: ¿qué metas tiene cada uno y para cuándo? ¿Qué significa seguridad para ti? ¿Cuánto aporta cada quien? ¿Qué pasa con las cuentas y las deudas si nos separamos?','Questions for the conversation: what goals does each of you have, and by when? What does security mean to you? How much does each contribute? What happens to accounts and debts if we separate?'),
+    x('Si la pareja no aporta ni quiere hablar, empieza por tu parte del colchón y tus cuentas a tu nombre. Tu seguridad no se negocia.','If your partner does not contribute or does not want to talk, start with your own share of the cushion and accounts in your name. Your safety is not negotiable.'),
+    x('Esta semana, una sola tarea: propón una conversación de 30 minutos, sin pantallas, sobre metas del próximo año.','This week, one task: propose a 30-minute conversation, no screens, about next year\'s goals.'),
+    x('¿La propones?','Will you propose it?')
+  ].join('\n\n'),c:[[x('Proteger a mi familia','Protect my family'),'pro'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'opo',t:['Evaluar una oportunidad','Evaluate an opportunity'],k:['oportunidad','negocio nuevo','socio','inversion propuesta','opportunity','partner in','offer','deal'],f(c){
+  const free=Math.max(0,c.m.liq-6*c.m.ess);
+  return{t:[
+    x(`Hoy podrías aportar hasta ${money(free)} sin tocar 6 meses de gastos esenciales. Todo lo que pase de ahí es riesgo que tu familia también paga.`,`Today you could put in up to ${money(free)} without touching 6 months of essential expenses. Anything beyond that is risk your family also pays.`),
+    x('• ¿Qué objetivo cumple y cómo se mide el éxito?\n• ¿Cuánto del colchón compromete y qué pasa si sale mal?\n• ¿Quién más aporta, y quién responde si falla?\n• ¿Está por escrito y regulado?\n• Señales de alerta: rendimientos altos y seguros, urgencia para decidir, pedir que traigas más gente, poca claridad sobre de dónde sale la ganancia.','• What goal does it serve and how is success measured?\n• How much of your cushion does it commit and what happens if it fails?\n• Who else contributes, and who is accountable if it fails?\n• Is it in writing and regulated?\n• Red flags: high, guaranteed returns, pressure to decide fast, asking you to bring others, vagueness about where the profit comes from.'),
+    x('Si no puedes responder claramente las tres primeras, la mejor decisión es esperar.','If you cannot clearly answer the first three, the best decision is to wait.'),
+    x('¿La pregunta que más te falta responder es cuál?','Which question do you most need to answer?')
+  ].join('\n\n'),c:[[x('Recibí dinero extra','I received extra money'),'ext'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'hab',t:['Subir ingresos con habilidades','Raise income with skills'],k:['habilidad','habilidades','curso','ascenso','aumento','sueldo','ganar mas','skill','raise','promotion','learn','earn more'],f(){
+  return{t:[
+    x('Casi siempre, la inversión con mejor retorno eres tú. No el curso: la habilidad que el mercado paga.','Almost always, the best-return investment is you. Not the course: the skill the market pays for.'),
+    x('Plan de 6 a 12 meses:\n• Mira ofertas de tu sector y anota qué habilidades piden y cuáles se pagan mejor.\n• Elige UNA sola y dedícale horas fijas a la semana.\n• Demuéstrala con un proyecto real, no solo con un certificado.\n• Con eso, pide un ascenso, cambia de cargo u ofrece un servicio aparte.\n• Mide el retorno: cuánto subió tu ingreso frente a lo que invertiste en tiempo y dinero.','6 to 12 month plan:\n• Look at job posts in your field and note which skills they ask for and which pay most.\n• Pick ONE and give it fixed weekly hours.\n• Prove it with a real project, not just a certificate.\n• Then ask for a promotion, change roles or offer a side service.\n• Measure the return: how much income rose versus the time and money invested.'),
+    A.role==='emp'?x('Como empleado, tu mayor riesgo es depender de un solo empleador. Una habilidad con demanda externa te da opciones.','As an employee your biggest risk is relying on a single employer. A skill with outside demand gives you options.'):x('Como independiente o empresario, la habilidad que más paga suele ser vender y negociar.','As a freelancer or owner, the skill that usually pays most is selling and negotiating.'),
+    x('Esta semana, una sola tarea: abre 5 ofertas de trabajo en tu sector y subraya la habilidad que más se repite.','This week, one task: open 5 job posts in your field and underline the skill that repeats most.'),
+    x('¿Lo haces?','Will you do it?')
+  ].join('\n\n'),c:[[x('Ingresos que no dependan del empleo','Income that doesn\'t depend on the job'),'pas'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'pro',t:['Proteger a mi familia y mi salud','Protect my family and health'],k:['seguro','salud','testamento','familia','hijos','proteccion','insurance','health','will','family','kids'],f(c){
+  const t=[];
+  if(+A.seg===0)t.push(x('• Cobertura de salud: sin ella, un solo evento puede consumir años de ahorro.','• Health coverage: without it, one event can wipe out years of savings.'));
+  if(g('dep')>0&&!g('sv'))t.push(x('• Seguro de vida: tienes personas que dependen de ti y no registraste uno. Un seguro temporal suele ser lo más barato.','• Life insurance: people depend on you and you listed none. Term coverage is usually the cheapest.'));
+  if(!A.test)t.push(x('• Testamento o beneficiarios definidos.','• A will or named beneficiaries.'));
+  if(!A.docs)t.push(x('• Una carpeta con tus documentos y accesos, y alguien de confianza que sepa dónde está.','• A folder with your documents and access details, and someone you trust who knows where it is.'));
+  return{t:[
+    t.length?x('Esto es lo que te falta, en orden de prioridad:','Here is what is missing, in priority order:')+'\n'+t.join('\n'):x('Según tus respuestas, tienes lo básico cubierto. Revísalo cada año.','According to your answers, the basics are covered. Review it each year.'),
+    x(`Para un evento de salud grave necesitarías cerca de ${money(g('scost')+3*c.ing*(A.role==='emp'?.34:1))} entre gastos y un ingreso reducido durante 3 meses.`,`For a serious health event you would need about ${money(g('scost')+3*c.ing*(A.role==='emp'?.34:1))} for costs plus 3 months of reduced income.`),
+    x('Esta semana, una sola tarea: si tienes hijos o alguien depende de ti, haz la lista de quién responde si tú faltas. Con nombre y apellido.','This week, one task: if you have children or someone depends on you, make the list of who answers if you are gone. First and last name.'),
+    x('¿La escribes?','Will you write it?')
+  ].join('\n\n'),c:[[x('Hablar con mi pareja','Talk to my partner'),'par'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'neg',t:['Mi negocio','My business'],k:['negocio','empresa','clientes','ventas','empresario','business','clients','sales','company'],f(c){
+  if(A.role==='emp')return{t:x('Esta guía es para independientes y empresarios. Si tienes un negocio, cambia tu perfil al inicio del cuestionario.','This guide is for freelancers and business owners. If you run a business, change your profile at the start of the questionnaire.'),c:chipsMain()};
+  const mc=g('cfj')>0?g('caj')/g('cfj'):0;
+  return{t:[
+    x(`Tu caja cubre ${mo(mc)} de costos fijos. La meta mínima es 3 a 6 meses.`,`Your cash covers ${mo(mc)} of fixed costs. The minimum goal is 3 to 6 months.`),
+    x('Un negocio no quiebra por vender poco. Quiebra por no tener caja cuando las ventas bajan. La caja es el pulso.','A business does not fail from selling little. It fails from having no cash when sales drop. Cash is the pulse.'),
+    x(`• Concentración: tu mayor cliente es ${g('cli')}% de las ventas. Por encima de 30% el negocio es frágil; busca el segundo y el tercer cliente.\n• Sepárate del negocio: cuentas distintas y un sueldo fijo mensual para ti.\n• Reduce costos fijos antes de buscar más ventas.\n• Define cuánto capital puede retirar el negocio sin quedarse sin caja.`,`• Concentration: your biggest client is ${g('cli')}% of sales. Above 30% the business is fragile; find the second and third client.\n• Separate yourself from the business: different accounts and a fixed monthly salary for you.\n• Cut fixed costs before chasing more sales.\n• Decide how much capital the business can pay out without running short of cash.`),
+    x('Esta semana, una sola tarea: escribe el nombre del segundo cliente al que le vas a ofrecer algo.','This week, one task: write the name of the second client you are going to offer something to.'),
+    x('¿Lo escribes?','Will you write it?')
+  ].join('\n\n'),c:[[x('Mi colchón','My cushion'),'col'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'ret',t:['Largo plazo y libertad','Long term and freedom'],k:['pension','jubilacion','retiro','largo plazo','libertad','retire','pension','long-term','freedom'],f(c){
+  const r=.04/12,n=240,f2=a=>a*((Math.pow(1+r,n)-1)/r);
+  return{t:[
+    x(`Una regla de referencia: para vivir de tus inversiones necesitas unas 25 veces tus gastos anuales, es decir, cerca de ${money(c.m.gas*12*25)}.`,`A rule of thumb: to live off your investments you need about 25 times your annual expenses, around ${money(c.m.gas*12*25)}.`),
+    c.sur>0?x(`Si inviertes ${money(c.sur*.5)} al mes durante 20 años a 4% real anual, llegarías a cerca de ${money(f2(c.sur*.5))}, en dinero de hoy.`,`Investing ${money(c.sur*.5)} a month for 20 years at 4% real annual would grow to about ${money(f2(c.sur*.5))}, in today's money.`):x('Para proyectar el largo plazo primero necesitas un margen mensual positivo.','To plan the long term you first need a positive monthly margin.'),
+    x('• Empezar antes pesa más que aportar más: el tiempo hace buena parte del trabajo.\n• Averigua cómo funciona la pensión pública o privada de tu país y qué te aporta.\n• Libertad no es acumular números: es poder elegir, tener estabilidad y cuidar tu salud.','• Starting earlier matters more than contributing more: time does much of the work.\n• Learn how the public or private pension in your country works and what it gives you.\n• Freedom is not accumulating numbers: it is being able to choose, having stability and looking after your health.'),
+    x('Esta semana, una sola tarea: averigua en qué fecha te gustaría poder elegir no trabajar. Ponla en el calendario.','This week, one task: find the date you would like to be able to choose not to work. Put it on the calendar.'),
+    x('¿La pones?','Will you put it?')
+  ].join('\n\n'),c:[[x('Inversiones','Investing'),'inv'],[x('Otra área','Another area'),'menu']]};
+}},
+{id:'cre',t:['Cuidar mi historial de crédito','Protect my credit history'],k:['historial','score','datacredito','buro','dicom','credit score','credit history','credit report'],f(){
+  const BUR={0:['Datacrédito o TransUnion','Datacrédito or TransUnion'],1:['Buró de Crédito o Círculo de Crédito','Buró de Crédito or Círculo de Crédito'],2:['la Central de Deudores del BCRA','the BCRA debtor registry'],3:['DICOM o la CMF','DICOM or the CMF'],4:['Sentinel o la SBS','Sentinel or the SBS'],5:['Equifax, Experian o TransUnion','Equifax, Experian or TransUnion']};
+  return{t:[
+    x('Un buen historial te da acceso a créditos más baratos cuando de verdad los necesites, por ejemplo para un inmueble que genere renta.','A good credit history gives you cheaper loans when you really need them, for example for an income-producing property.'),
+    x(`• Paga siempre a tiempo: es el factor de más peso.\n• Usa menos de un tercio del cupo de tus tarjetas.\n• No uses una deuda para pagar otra.\n• Pide crédito solo para algo que genere ingreso o patrimonio.\n• Revisa tu reporte en ${tt(BUR[+A.mon||0])} al menos una vez al año.`,`• Always pay on time: it carries the most weight.\n• Use less than a third of your card limits.\n• Do not use one debt to pay another.\n• Borrow only for something that produces income or wealth.\n• Check your report with ${tt(BUR[+A.mon||0])} at least once a year.`),
+    x('Esta semana, una sola tarea: revisa tu reporte de crédito y anota si hay algo incorrecto.','This week, one task: check your credit report and note anything incorrect.'),
+    x('¿Lo revisas?','Will you check it?')
+  ].join('\n\n'),c:[[x('Mis deudas','My debt'),'deu'],[x('Otra área','Another area'),'menu']]};
+}}
+];
+
+function respond(it,o){
+  if(it.q&&o===undefined)return{t:tt(it.q),c:it.o.map((v,i)=>[tt(v),it.id,i])};
+  return it.f(C(),o);
+}
+function routeFree(text){
+  const t=nrm(text);let best=null,bs=0;
+  INT.forEach(i=>{
+    if(!i.k)return;
+    const sc=i.k.reduce((a,k)=>a+(t.includes(nrm(k))?1:0),0);
+    if(sc>bs){bs=sc;best=i.id}
+  });
+  return best;
+}
+
+// ===================== RENDER =====================
+function head(){
+  $('hd').innerHTML=`<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="t"><h1>Vigía</h1><p>${x('Tu radar financiero y tu espacio para ordenar','Your financial radar and your space to organize')}</p></div><div class="lg" role="group" aria-label="Language"><button data-l="es" aria-pressed="${!LG}">ES</button><button data-l="en" aria-pressed="${!!LG}">EN</button></div>`;
+  document.documentElement.lang=LG?'en':'es';
+}
+function renderTabs(active){
+  return `<div class="view-tabs no-print">
+    <button data-v="radar" aria-pressed="${active==='radar'}">${x('Mi radar','My radar')}</button>
+    <button data-v="chat" aria-pressed="${active==='chat'}">${x('Vigía','Vigía')}</button>
+    <button data-v="history" aria-pressed="${active==='history'}">${x('Historial','History')}</button>
+    <button data-v="data" aria-pressed="${active==='data'}">${x('Mis datos','My data')}</button>
+  </div>`;
+}
+function renderCheckin(){
+  app.innerHTML=`<div class="card">
+    <h2>${x('Antes de números, ¿cómo estás?','Before numbers, how are you?')}</h2>
+    <p class="lead">${x('Vigía no es una calculadora. Es un espacio para ordenar. Empecemos por ti.','Vigía is not a calculator. It is a space to organize. Let us start with you.')}</p>
+    <div class="emotions">${EMO.map(e=>`<button type="button" class="emo" data-e="${e[0]}" aria-pressed="${EMO_SEL===e[0]}">${tt(e[1])}</button>`).join('')}</div>
+  </div>`;
+}
+function renderProfile(){
+  const tone=EMO_TONE[EMO_SEL]||EMO_TONE.curious;
+  app.innerHTML=`<div class="card">
+    <p class="narrative">${x(tone.ack[0],tone.ack[1])}</p>
+    <p class="narrative">${x(tone.reframe[0],tone.reframe[1])}</p>
+    <h2>${x('¿Quién eres hoy?','Who are you today?')}</h2>
+    <p class="lead">${x('Vigía ajusta sus preguntas a tu vida. Nada de esto sale de tu teléfono.','Vigía adapts its questions to your life. None of this leaves your phone.')}</p>
+    <div class="roles">${ROLES.map(r=>`<button type="button" class="role" data-r="${r[0]}" aria-pressed="${A.role===r[0]}"><b>${tt(r[1])}</b><small>${tt(r[2])}</small></button>`).join('')}</div>
+    <div class="nav"><span></span><button class="btn s" data-a="to-quiz">${x('Continuar','Continue')}</button></div>
+  </div>`;
+}
+function renderQuiz(){
+  const gs=groups();
+  if(step>=gs.length){A.__done=1;save();VIEW='radar';render();return}
+  const[t,l,qq]=gs[step];
+  app.innerHTML=`<div class="card">
+    <div class="bar"><i style="width:${(step+1)/(gs.length)*100}%"></i></div>
+    <h2>${tt(t)}</h2>
+    <p class="lead">${tt(l)}</p>
+    ${qq.map(([id,lb,ty,h,op])=>{
+      const v=A[id]??'',hh=h?`<span class="h">${tt(h)}</span>`:'';
+      if(ty==='c')return `<label class="chk"><input type="checkbox" data-id="${id}"${A[id]?' checked':''}><span>${tt(lb)}</span></label>`;
+      if(ty==='s')return `<label for="${id}">${tt(lb)}${hh}</label><select id="${id}" data-id="${id}">${op[LG].map((o,i)=>`<option value="${i}"${+v===i?' selected':''}>${o}</option>`).join('')}</select>`;
+      return `<label for="${id}">${tt(lb)}${hh}</label><input id="${id}" data-id="${id}" type="number" inputmode="decimal" min="0" value="${v}" placeholder="${ty==='p'?x('0 a 100','0 to 100'):'0'}">${ty==='m'?`<div class="fm" id="f_${id}">${v?money(v):''}</div>`:''}`;
+    }).join('')}
+    <div class="nav">
+      <button class="btn" data-a="quiz-back">${x('Atrás','Back')}</button>
+      <button class="btn s" data-a="quiz-next">${step===gs.length-1?x('Ver mi radar','See my radar'):x('Siguiente','Next')}</button>
+    </div>
+  </div>`;
+}
+function renderRadar(){
+  const S0=proj(0),S=proj(HZ[hz][0]),now=axes(S0),a=axes(S),c=C();
+  const avg=v=>v.length?Math.round(v.reduce((s,r)=>s+r[2],0)/v.length):0;
+  const o=avg(a);
+  const lab=o<40?x('Frágil','Fragile'):o<65?x('En construcción','Under construction'):o<85?x('Sólida','Solid'):x('Muy sólida','Very solid');
+  const col=v=>v<40?'var(--bad)':v<65?'var(--warn)':'var(--ok)';
+  const hl=tt(HZ[hz][1]);
+  const sortedA=[...a].sort((p,q)=>p[2]-q[2]);
+  const worst=sortedA[0],prev=H[H.length-1];
+  let narr='';
+  if(prev){
+    const diff=o-prev.o;
+    narr=diff>0?x(`Última lectura (${prev.d}): ${prev.o}. Hoy: ${o}. Subiste ${diff}. Eso es real, no suerte.`,`Last reading (${prev.d}): ${prev.o}. Today: ${o}. Up ${diff}. That is real, not luck.`):
+      diff<0?x(`Última lectura (${prev.d}): ${prev.o}. Hoy: ${o}. Bajaste ${Math.abs(diff)}. No es fracaso: es información.`,`Last reading (${prev.d}): ${prev.o}. Today: ${o}. Down ${Math.abs(diff)}. Not failure: information.`):
+      x(`Última lectura (${prev.d}): ${prev.o}. Hoy: ${o}. Mismo punto. La constancia también cuenta.`,`Last reading (${prev.d}): ${prev.o}. Today: ${o}. Same point. Consistency counts too.`);
+  } else if(a.length){
+    narr=x(`Hola. Leí tus respuestas. Tu radar está en ${o} de 100. No es un examen — es un mapa.`,`Hi. I read your answers. Your radar reads ${o} out of 100. Not a test — a map.`);
+  }
+  const body=a.length?`
+    <div class="score"><div class="big">${o}</div><div><h2>${lab}</h2><p class="lead" style="margin:0">${hz===0?x('Tu resistencia hoy','Your resilience today'):x('Tu resistencia en '+hl,'Your resilience in '+hl)}</p></div></div>
+    <div class="tabs" role="group">${HZ.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hz}">${tt(h[1])}</button>`).join('')}</div>
+    ${radar(now,a)}
+    <div>${a.map(v=>`<div class="ax"><span>${v[1]}</span><i><b style="width:${v[2]}%;background:${col(v[2])}"></b></i><span>${v[2]}</span></div>`).join('')}</div>
+    <p class="note">${x('Línea punteada: hoy. Área de color: '+hl.toLowerCase()+'. Proyección en dinero de hoy, rendimiento real de 4% anual en inversiones y 1,5% en inmuebles, ingresos y gastos sin cambios.','Dotted line: today. Colored area: '+hl.toLowerCase()+'. Projection in today\'s money, 4% real annual return on investments and 1.5% on property, income and expenses unchanged.')}</p>`
+    :`<p class="lead">${x('Completa el cuestionario para ver tu radar.','Complete the questionnaire to see your radar.')}</p>`;
+  const stress=a.length?`<div class="card">
+    <h2>${x('Pruebas de estrés · ','Stress tests · ')}${hl}</h2>
+    <p class="lead">${x('Qué pasaría si algo sale mal. Y qué palanca puedes mover.','What would happen if something goes wrong. And what lever you can move.')}</p>
+    ${scen(S).sort((p,q)=>q.sev-p.sev).map(v=>`<div class="sc ${['','w','b'][v.sev]}"><h3>${v.t}</h3><p>${v.r}</p><p class="l">${v.l}</p></div>`).join('')}
+  </div>`:'';
+  const cta=a.length?`<div class="cta">
+    <b>${x('Hablemos de tu punto más frágil','Let\'s talk about your weakest point')}</b>
+    <p>${x(`Hoy es ${worst[1].toLowerCase()} (${worst[2]}/100). Vamos a mirarlo sin juicio.`,`Today it is ${worst[1].toLowerCase()} (${worst[2]}/100). Let us look at it without judgment.`)}</p>
+    <button data-a="to-chat" data-topic="${worst[0]}">${x('Abrir conversación','Open conversation')}</button>
+  </div>`:'';
+  app.innerHTML=`
+    ${renderTabs('radar')}
+    ${narr?`<div class="card"><p class="narrative">${narr}</p></div>`:''}
+    <div class="card">${body}</div>
+    ${stress}
+    ${cta}
+    <div class="card no-print"><div class="acts">
+      <button class="btn s" data-a="save-reading">${x('Guardar esta lectura','Save this reading')}</button>
+      <button class="btn" data-a="edit-answers">${x('Editar respuestas','Edit answers')}</button>
+      <button class="btn" data-a="print">${x('Imprimir','Print')}</button>
+    </div>
+    <p class="note" style="margin-top:12px">${x('Vigía es una herramienta de planificación y no reemplaza a un asesor financiero, legal o de salud.','Vigía is a planning tool and does not replace a financial, legal or health advisor.')}</p>
+    </div>
+  `;
+}
+function initChat(){
+  const c=C();
+  const a=axes(c.S).sort((p,q)=>p[2]-q[2]);
+  const worst=a[0],best=a[a.length-1];
+  const tone=EMO_TONE[EMO_SEL]||EMO_TONE.curious;
+  CHAT.push({r:'a',t:x(tone.ack[0],tone.ack[1]),d:Date.now()});
+  if(worst){
+    CHAT.push({r:'a',t:x(
+      `Ya vi tu radar. Tu punto más sólido es ${best[1]}. Lo que más te ayudaría a dormir mejor: ${worst[1]} (${worst[2]}/100). ¿Lo miramos juntos?`,
+      `I saw your radar. Your strongest area is ${best[1]}. What would help you sleep better: ${worst[1]} (${worst[2]}/100). Shall we look at it together?`
+    ),d:Date.now(),c:[[x('Hablemos de eso','Let\'s talk about it'),worst[0]],[x('¿Cómo voy en general?','How am I overall?'),'sit'],[x('Otra área','Another area'),'menu']]});
+  } else {
+    CHAT.push({r:'a',t:x('Ya vi tu radar. ¿Por dónde quieres empezar?','I saw your radar. Where do you want to start?'),d:Date.now(),c:chipsMain()});
+  }
+  saveChat();
+}
+function renderChat(){
+  if(!CHAT.length)initChat();
+  const msgs=CHAT.map(m=>`<div class="msg ${m.r}">${fm(m.t)}</div>`).join('');
+  const lastA=[...CHAT].reverse().find(m=>m.r==='a');
+  const chips=(lastA&&lastA.c)||chipsMain();
+  app.innerHTML=`
+    ${renderTabs('chat')}
+    <div class="card">
+      <div class="chat-bar">
+        <button class="btn" data-a="share-chat">${x('Compartir','Share')}</button>
+        <button class="btn" data-a="new-chat">${x('Nueva','New')}</button>
+      </div>
+      <div class="chat-list">${msgs}</div>
+      <div class="chips">${chips.map(ch=>`<button class="chip" data-chip="${ch[1]}"${ch[2]!==undefined?` data-o="${ch[2]}"`:''}>${esc(ch[0])}</button>`).join('')}</div>
+      <div class="chat-input">
+        <input id="ci" placeholder="${x('Escribe tu pregunta…','Type your question…')}" autocomplete="off">
+        <button class="btn s" data-a="chat-send">${x('Enviar','Send')}</button>
+      </div>
+    </div>
+  `;
+  setTimeout(()=>{const list=document.querySelector('.chat-list');if(list)list.scrollTop=list.scrollHeight;const ci=$('ci');if(ci&&VIEW==='chat')ci.focus()},50);
+}
+function renderHistory(){
+  const readings=H.slice().reverse();
+  const convs=V.slice().reverse();
+  app.innerHTML=`
+    ${renderTabs('history')}
+    <div class="card">
+      <h2>${x('Tus lecturas','Your readings')}</h2>
+      ${readings.length?readings.map(r=>`<div class="reading"><h3>${r.d} · ${r.o} ${x('de 100','of 100')}</h3><p>${x('Punto más débil:','Weakest point:')} ${r.weak||'—'}</p></div>`).join(''):`<p class="lead">${x('Aún no hay lecturas guardadas.','No readings saved yet.')}</p>`}
+    </div>
+    <div class="card">
+      <h2>${x('Conversaciones guardadas','Saved conversations')}</h2>
+      ${convs.length?convs.map((cv,i)=>`<div class="reading"><h3>${esc(cv.title||'Conversación')}</h3><p>${new Date(cv.id).toLocaleDateString(LG?'en':'es')} · ${cv.m.length} ${x('mensajes','messages')}</p><div class="acts" style="margin-top:8px"><button class="btn" data-a="open-conv" data-i="${V.length-1-i}">${x('Abrir','Open')}</button><button class="btn" data-a="share-conv" data-i="${V.length-1-i}">${x('Compartir','Share')}</button><button class="btn" data-a="del-conv" data-i="${V.length-1-i}">${x('Borrar','Delete')}</button></div></div>`).join(''):`<p class="lead">${x('Aún no hay conversaciones guardadas.','No conversations saved yet.')}</p>`}
+    </div>
+  `;
+}
+function renderData(){
+  app.innerHTML=`
+    ${renderTabs('data')}
+    <div class="card">
+      <h2>${x('Tus datos','Your data')}</h2>
+      <p class="narrative">${x('Vigía no tiene servidores. Todo lo que escribes vive solo en este teléfono, en el almacenamiento del navegador. Si borras los datos del navegador o desinstalas la app, se pierde.','Vigía has no servers. Everything you write lives only on this phone, in browser storage. If you clear browser data or uninstall the app, it is lost.')}</p>
+      <p class="narrative">${x('No usamos cookies, ni analítica, ni publicidad. No compartimos nada con terceros.','We do not use cookies, analytics, or ads. We share nothing with third parties.')}</p>
+      <p class="narrative">${x('Si compartes una conversación, sale de Vigía hacia donde tú decidas enviarla. Tú decides.','If you share a conversation, it leaves Vigía to wherever you choose to send it. You decide.')}</p>
+      <div class="acts" style="margin-top:12px">
+        <button class="btn" data-a="reset-all">${x('Borrar todos mis datos','Delete all my data')}</button>
+      </div>
+    </div>
+  `;
+}
+function render(){
+  head();
+  if(VIEW==='checkin')return renderCheckin();
+  if(VIEW==='profile')return renderProfile();
+  if(VIEW==='quiz')return renderQuiz();
+  if(VIEW==='radar')return renderRadar();
+  if(VIEW==='chat')return renderChat();
+  if(VIEW==='history')return renderHistory();
+  if(VIEW==='data')return renderData();
+}
+
+// ===================== ACTIONS =====================
+function handleChip(id,o){
+  if(id==='menu'){
+    CHAT.push({r:'u',t:x('Muéstrame los temas','Show me the topics'),d:Date.now()});
+    CHAT.push({r:'a',t:x('Estos son los temas que cubro:','These are the topics I cover:'),d:Date.now(),c:INT.map(i=>[tt(i.t),i.id])});
+    saveChat();render();return;
+  }
+  const it=INT.find(v=>v.id===id);
+  if(!it){
+    CHAT.push({r:'u',t:x('(mensaje)','(message)'),d:Date.now()});
+    CHAT.push({r:'a',t:x('No tengo una respuesta preparada para eso. Aquí van algunos temas.','I do not have a prepared answer for that. Here are some topics.'),d:Date.now(),c:chipsMain()});
+    saveChat();render();return;
+  }
+  if(o!==undefined&&o!==null&&o!=='')o=+o;
+  const userText=o!==undefined&&it.o?tt(it.o[o]):tt(it.t);
+  CHAT.push({r:'u',t:userText,d:Date.now()});
+  const r=respond(it,o);
+  CHAT.push({r:'a',t:r.t,d:Date.now(),c:r.c});
+  saveChat();render();
+}
+function sendUser(text){
+  text=(text||'').trim();if(!text)return;
+  CHAT.push({r:'u',t:text,d:Date.now()});
+  const id=routeFree(text);
+  if(id){
+    const it=INT.find(v=>v.id===id);
+    const r=it.f(C());
+    CHAT.push({r:'a',t:r.t,d:Date.now(),c:r.c});
+  } else {
+    CHAT.push({r:'a',t:x('No tengo una respuesta preparada para eso. Pero aquí van algunos temas que sí trabajo.','I do not have a prepared answer for that. But here are some topics I do work on.'),d:Date.now(),c:chipsMain()});
+  }
+  saveChat();render();
+}
+function saveReading(){
+  const c=C(),a=axes(c.S).sort((p,q)=>p[2]-q[2]);
+  const o=a.length?Math.round(a.reduce((s,r)=>s+r[2],0)/a.length):0;
+  H.push({d:new Date().toISOString().slice(0,10),o,weak:a[0]?a[0][1]:''});
+  saveH();toast(x('Lectura guardada','Reading saved'));render();
+}
+async function shareConv(conv){
+  if(!conv||!conv.m||!conv.m.length){toast(x('Nada que compartir','Nothing to share'));return}
+  const text=conv.m.map(m=>(m.r==='u'?x('Yo: ','Me: '):'Vigía: ')+m.t).join('\n\n');
+  if(navigator.share){
+    try{await navigator.share({title:'Vigía',text});return}catch(e){}
+  }
+  if(navigator.clipboard){
+    try{await navigator.clipboard.writeText(text);toast(x('Copiado','Copied'));return}catch(e){}
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
+  a.download='vigia-conversacion.txt';a.click();
+  toast(x('Descargado','Downloaded'));
+}
+function newConversation(){
+  if(CHAT.length){
+    const firstUser=CHAT.find(m=>m.r==='u');
+    const title=(firstUser||CHAT[0]).t.slice(0,50);
+    V.push({id:Date.now(),title,m:CHAT.slice()});saveV();
+  }
+  CHAT=[];saveChat();initChat();VIEW='chat';render();
+}
+function resetAll(){
+  if(!confirm(x('¿Borrar todas tus respuestas, conversaciones y lecturas de este dispositivo?','Delete all your answers, conversations, and readings from this device?')))return;
+  A={role:'emp',mon:0,__done:0};CHAT=[];V=[];H=[];EMO_SEL=null;VIEW='checkin';step=0;hz=0;
+  ls.set('vigia-v1','{}');ls.set('vigia-chat-v1','[]');ls.set('vigia-conv-v1','[]');ls.set('vigia-h','[]');ls.set('vigia-emo','');
+  toast(x('Todo borrado','All deleted'));render();
+}
+function toast(msg){
+  let t=document.querySelector('.toast');
+  if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2000);
+}
+
+// ===================== EVENTS =====================
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a],[data-e],[data-r],[data-h],[data-v],[data-chip]');
+  if(!b)return;
+  if(b.dataset.e){EMO_SEL=b.dataset.e;ls.set('vigia-emo',EMO_SEL);VIEW='profile';render();scrollTo(0,0);return}
+  if(b.dataset.r){A.role=b.dataset.r;save();render();return}
+  if(b.dataset.h){hz=+b.dataset.h;render();return}
+  if(b.dataset.v){VIEW=b.dataset.v;if(VIEW==='chat'&&!CHAT.length)initChat();render();return}
+  if(b.dataset.chip){handleChip(b.dataset.chip,b.dataset.o);return}
+  const a=b.dataset.a;
+  if(a==='to-quiz'){step=0;VIEW='quiz';render();return}
+  if(a==='quiz-next'){step++;render();scrollTo(0,0);return}
+  if(a==='quiz-back'){step--;if(step<0)step=0;render();scrollTo(0,0);return}
+  if(a==='to-chat'){VIEW='chat';if(!CHAT.length)initChat();handleChip(b.dataset.topic);return}
+  if(a==='chat-send'){const ci=$('ci');if(ci){const t=ci.value.trim();if(t){ci.value='';sendUser(t)}}return}
+  if(a==='share-chat'){shareConv({id:Date.now(),m:CHAT});return}
+  if(a==='share-conv'){shareConv(V[+b.dataset.i]);return}
+  if(a==='new-chat'){newConversation();return}
+  if(a==='open-conv'){CHAT=V[+b.dataset.i].m.slice();saveChat();VIEW='chat';render();return}
+  if(a==='del-conv'){if(confirm(x('¿Borrar esta conversación?','Delete this conversation?'))){V.splice(+b.dataset.i,1);saveV();render()}return}
+  if(a==='save-reading'){saveReading();return}
+  if(a==='edit-answers'){step=0;VIEW='quiz';render();return}
+  if(a==='print'){print();return}
+  if(a==='reset-all'){resetAll();return}
+});
+app.addEventListener('input',e=>{
+  const id=e.target.dataset.id;if(!id)return;
+  A[id]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;save();
+  const f=$('f_'+id);if(f)f.textContent=A[id]?money(A[id]):'';
+});
+app.addEventListener('keydown',e=>{
+  if(e.target.id==='ci'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const t=e.target.value.trim();if(t){e.target.value='';sendUser(t)}}
+});
+$('hd').addEventListener('click',e=>{
+  const b=e.target.closest('[data-l]');
+  if(b){LG=b.dataset.l==='en'?1:0;ls.set('vigia-lang',b.dataset.l);render()}
+});
+
 render();
 </script>
-<script src="vigia-asesor.js" defer></script>
 </body>
 </html>
